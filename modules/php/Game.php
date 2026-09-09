@@ -21,19 +21,17 @@ declare(strict_types=1);
 namespace Bga\Games\NorthAmericanRailways;
 
 use Bga\Games\NorthAmericanRailways\States\PlayerTurn;
-use Bga\GameFramework\Components\Counters\PlayerCounter;
 
 class Game extends \Bga\GameFramework\Table
 {
-    public static array $CARD_TYPES;
-
-    public PlayerCounter $playerEnergy;
+    public readonly array $CITIES;
 
     public function __construct()
     {
+        require "_material/material.inc.php";
+
         parent::__construct();
     }
-
 
     public function getGameProgression()
     {
@@ -46,9 +44,7 @@ class Game extends \Bga\GameFramework\Table
     {
         $gamedatas = [];
 
-        $gamedatas["players"] = $this->getCollectionFromDb(
-            "SELECT `player_id` AS `id`, `player_score` AS `score` FROM `player`"
-        );
+        $gamedatas["players"] = $this->getPlayersData();
 
         return $gamedatas;
     }
@@ -82,6 +78,11 @@ class Game extends \Bga\GameFramework\Table
         return PlayerTurn::class;
     }
 
+    private function getPlayersData(): array
+    {
+        $sql = "SELECT `player_id` AS `id`, `player_score` AS `score` FROM `player`";
+        return $this->getCollectionFromDb($sql);
+    }
 
     public function debug_goToState(int $state = 3)
     {
