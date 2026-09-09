@@ -1,14 +1,14 @@
 export class Game {
-  public bga: Bga<NorthAmericanRailwaysPlayer, NorthAmericanRailwaysGamedatas>;
-  private gamedatas: NorthAmericanRailwaysGamedatas;
+  public bga: Bga<NAR_Player, NAR_Gamedatas>;
+  private gamedatas: NAR_Gamedatas;
 
   constructor(
-    bga: Bga<NorthAmericanRailwaysPlayer, NorthAmericanRailwaysGamedatas>,
+    bga: Bga<NAR_Player, NAR_Gamedatas>,
   ) {
     this.bga = bga;
   }
 
-  setup(gamedatas: NorthAmericanRailwaysGamedatas) {
+  setup(gamedatas: NAR_Gamedatas) {
     this.gamedatas = gamedatas;
     this.setupNotifications();
   }
@@ -18,6 +18,6 @@ export class Game {
   }
 }
 
-interface NorthAmericanRailwaysPlayer extends Player {}
+export interface NAR_Player extends Player {}
 
-interface NorthAmericanRailwaysGamedatas extends Gamedatas<NorthAmericanRailwaysPlayer> {}
+export interface NAR_Gamedatas extends Gamedatas<NAR_Player> {}
