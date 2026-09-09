@@ -1,16 +1,15 @@
-import { PlayerTurn } from "./States/PlayerTurn";
-
 export class Game {
   public bga: Bga<NorthAmericanRailwaysPlayer, NorthAmericanRailwaysGamedatas>;
   private gamedatas: NorthAmericanRailwaysGamedatas;
 
   constructor(
     bga: Bga<NorthAmericanRailwaysPlayer, NorthAmericanRailwaysGamedatas>,
-  ) {}
+  ) {
+    this.bga = bga;
+  }
 
   setup(gamedatas: NorthAmericanRailwaysGamedatas) {
     this.gamedatas = gamedatas;
-
     this.setupNotifications();
   }
 
@@ -19,8 +18,6 @@ export class Game {
   }
 }
 
-interface NorthAmericanRailwaysPlayer extends Player {
-}
+interface NorthAmericanRailwaysPlayer extends Player {}
 
-interface NorthAmericanRailwaysGamedatas extends Gamedatas<NorthAmericanRailwaysPlayer> {
-}
+interface NorthAmericanRailwaysGamedatas extends Gamedatas<NorthAmericanRailwaysPlayer> {}
