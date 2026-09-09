@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\NorthAmericanRailways;
 
+use Bga\Games\NorthAmericanRailways\items\Cities;
 use Bga\Games\NorthAmericanRailways\States\PlayerTurn;
 
 class Game extends \Bga\GameFramework\Table
@@ -73,6 +74,10 @@ class Game extends \Bga\GameFramework\Table
 
         $this->reattributeColorsBasedOnPreferences($players, $gameinfos["player_colors"]);
         $this->reloadPlayersBasicInfos();
+
+        $Cities = new Cities($this);
+        $Cities->initDb();
+        $Cities->setup();
 
         $this->activeNextPlayer();
         return PlayerTurn::class;

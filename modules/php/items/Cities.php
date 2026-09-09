@@ -1,0 +1,84 @@
+<?php
+
+namespace Bga\Games\NorthAmericanRailways\items;
+
+use Bga\GameFramework\Components\ItemManager\Item;
+use Bga\GameFramework\Components\ItemManager\ItemField;
+use Bga\GameFramework\Components\ItemManager\ItemFieldKind;
+
+use Bga\GameFramework\Components\ItemManager\ItemLocation;
+use Bga\GameFramework\Components\ItemManager\ItemManager;
+use Bga\Games\NorthAmericanRailways\Game;
+
+class Cities
+{
+    protected readonly Game $game;
+    protected readonly ItemManager $manager;
+    protected readonly array $CITIES;
+
+    public function __construct(Game $game)
+    {
+        $this->game = $game;
+        $this->CITIES = $this->game->CITIES;
+
+        $this->manager = $this->game->bga->itemManagerFactory->createItemManager(
+            City::class,
+            locations: ItemLocation::getDefaults(),
+        );
+    }
+
+    public function initDb()
+    {
+        $this->manager->initDb();
+    }
+
+    public function setup()
+    {
+        $cities = [];
+        $players = $this->game->loadPlayersBasicInfos();
+
+        foreach ($this->CITIES as $cityId => $CITY) {
+            if ($cityId === 0) {
+                foreach ($players as $playerId => $player) {
+                    $cities[] = [
+                        "location" => "hand",
+                        "locationArg" => $playerId,
+                        "cityId" => $cityId
+                    ];
+                }
+                continue;
+            }
+
+            $cities[] = [
+                "location" => "deck",
+                "cityId" => $cityId,
+            ];
+        }
+
+        $this->manager->createItems($cities);
+        $this->manager->shuffle("deck");
+
+        for ($column = 1; $column <= 4; $column++) {
+            $this->manager->pickItems(9, "deck", ["table", $column]);
+        }
+    }
+}
+
+#[Item("city")]
+class City
+{
+    #[ItemField(kind: ItemFieldKind::ID)]
+    public int $id;
+
+    #[ItemField(kind: ItemFieldKind::LOCATION, locationIndex: 0)]
+    public string $location;
+
+    #[ItemField(kind: ItemFieldKind::LOCATION, locationIndex: 1)]
+    public int|null $locationArg;
+
+    #[ItemField(kind: ItemFieldKind::ORDER)]
+    public int $order;
+
+    #[ItemField]
+    public int $cityId;
+}
