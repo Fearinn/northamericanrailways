@@ -2,7 +2,7 @@ import type { NAR_Gamedatas, NAR_Player } from "../Game";
 import { Game } from "../Game";
 import { CityManager, CityStocks } from "./Cities/Cities";
 
-export class Items {
+export class Cards {
   protected readonly game: Game;
   protected readonly bga: Bga<NAR_Player, NAR_Gamedatas>;
 
@@ -12,16 +12,16 @@ export class Items {
   }
 }
 
-export interface Item {
+export interface Card {
   id: number;
   location: string;
   locationArg: number;
 }
 
-export interface ItemManagers {
+export interface CardManagers {
   cities?: CityManager;
 }
 
-export interface ItemStocks {
+export interface CardStocks {
   cities?: CityStocks;
 }
