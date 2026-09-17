@@ -1,6 +1,6 @@
 import type { NAR_Gamedatas, NAR_Player } from "../Game";
 import { Game } from "../Game";
-import { CityManager, CityStocks } from "./Cities/Cities";
+import { Cities, CityDatas, CityManager, CityStocks } from "./Cities/Cities";
 
 export class Cards {
   protected readonly game: Game;
@@ -24,4 +24,8 @@ export interface CardManagers {
 
 export interface CardStocks {
   cities?: CityStocks;
+}
+
+export interface CardDatas {
+  cities?: CityDatas;
 }

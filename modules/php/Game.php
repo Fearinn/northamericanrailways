@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace Bga\Games\NorthAmericanRailways;
 
 use Bga\Games\NorthAmericanRailways\items\Cities;
+use Bga\Games\NorthAmericanRailways\items\Items;
 use Bga\Games\NorthAmericanRailways\States\PlayerTurn;
 
 class Game extends \Bga\GameFramework\Table
@@ -43,9 +44,14 @@ class Game extends \Bga\GameFramework\Table
 
     protected function getAllDatas(int $currentPlayerId): array
     {
-        $gamedatas = [];
+        $gamedatas = [
+            "players" => $this->getPlayersData(),
+        ];
 
-        $gamedatas["players"] = $this->getPlayersData();
+        $gamedatas = array_merge(
+            $gamedatas,
+            new Items($this)->getDatas($currentPlayerId),
+        );
 
         return $gamedatas;
     }

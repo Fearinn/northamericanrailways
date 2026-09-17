@@ -23,7 +23,7 @@ class Cities
 
         $this->manager = $this->game->bga->itemManagerFactory->createItemManager(
             City::class,
-            locations: ItemLocation::getDefaults(),
+            locations: [...ItemLocation::getDefaults(), new ItemLocation("railway")],
         );
     }
 
@@ -41,7 +41,7 @@ class Cities
             if ($cityId === 0) {
                 foreach ($players as $playerId => $player) {
                     $cities[] = [
-                        "location" => "hand",
+                        "location" => "railway",
                         "locationArg" => $playerId,
                         "cityId" => $cityId
                     ];
@@ -61,6 +61,15 @@ class Cities
         for ($column = 1; $column <= 4; $column++) {
             $this->manager->pickItems(9, "deck", ["table", $column]);
         }
+    }
+
+    public function getDatas(int $currentPlayerId): array
+    {
+        $publicCities = $this->manager->getItemsByFieldName("location", ["table"]);
+
+        return [
+            "publicCities" => $publicCities,
+        ];
     }
 }
 

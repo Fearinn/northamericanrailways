@@ -1,6 +1,7 @@
 import { Manager as AnimationManager } from "../bga-animations";
 import { Manager as ZoomManager } from "../bga-zoom";
-import { CardManagers, CardStocks } from "./cards/Cards";
+import { CardDatas, CardManagers, CardStocks } from "./cards/Cards";
+import { Cities } from "./cards/Cities/Cities";
 import { BgaAnimations, BgaZoom } from "./libs";
 
 export class Game {
@@ -13,37 +14,72 @@ export class Game {
     this.bga = bga;
   }
 
-  setup(gamedatas: NAR_Gamedatas) {
+  public setup(gamedatas: NAR_Gamedatas) {
     this.gamedatas = gamedatas;
-
-    const isSmallScreen = window.innerWidth <= 400;
+    this.insertBaseHTML();
 
     this.managers = {
       animations: new BgaAnimations.Manager({
         animationsActive: () => this.bga.gameui.bgaAnimationsActive(),
       }),
       zoom: new BgaZoom.Manager({
-        element: this.bga.gameArea.getElement(),
-        localStorageZoomKey: `bga-zoom_NAR_${isSmallScreen ? "sm" : "md"}`,
-        defaultZoom: isSmallScreen ? 0.5 : 1,
+        element: document.getElementById("nar_gameArea"),
+        localStorageZoomKey: `bga-zoom_NAR_${window.innerWidth <= 400 ? "sm" : "md"}`,
+        defaultZoom: window.innerWidth <= 400 ? 0.5 : 1,
       }),
     };
 
+    this.stocks = {};
+
+    const _Cities = new Cities(this);
+    _Cities.setup();
+
+    this.registerStates();
     this.setupNotifications();
   }
 
-  setupNotifications() {
+  public setupNotifications() {
     this.bga.notifications.setupPromiseNotifications({
       handlers: this.bga.states.getStateClasses(),
+    });
+  }
+
+  private insertBaseHTML() {
+    this.bga.gameArea.getElement().insertAdjacentHTML(
+      "beforeend",
+      `<div id="nar_gameArea" class="nar_gameArea">
+        <div id="nar_sharedArea" class="nar_sharedArea">
+          <div id="nar_cityTable" class="nar_cityTable"></div>
+        </div>
+        <div id="nar_playArea" class="nar_playArea">
+          <div id="nar_railways" class="nar_railways">
+        <div></div>
+      </div>`,
+    );
+  }
+
+  private registerStates(): void {
+    const states = {};
+
+    for (const stateName in states) {
+      this.bga.states.register(stateName, states[stateName]);
+    }
+  }
+
+  public keysToNumbers(object: Record<string, any>): number[] {
+    return Object.keys(object).map((key) => {
+      return Number(key);
     });
   }
 }
 
 export interface NAR_Player extends Player {}
 
-export interface NAR_Gamedatas extends Gamedatas<NAR_Player> {}
+export interface NAR_Gamedatas extends Gamedatas<NAR_Player>, CardDatas {}
 
 interface Managers extends CardManagers {
   animations: AnimationManager;
   zoom: ZoomManager;
 }
+
+interface Stocks extends CardStocks {}

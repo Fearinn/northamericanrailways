@@ -6,38 +6,87 @@ export class Cities extends Cards {
   private build(): void {
     const manager = new BgaCards.Manager<CityCard>({
       animationManager: this.game.managers.animations,
-      type: "gch_city",
-      cardHeight: 247,
-      cardWidth: 159,
-      cardBorderRadius: "12px",
-      selectableCardStyle: {
-        outlineSize: 0,
-        outlineColor: "darkorchid",
-      },
+      type: "nar_city",
+      cardHeight: 215.5,
+      cardWidth: 148,
       isCardVisible: ({ cityId }) => {
         return !!cityId;
       },
-      setupDiv: ({}, element) => {
-        element.classList.add("gch_card");
+      setupDiv: (card, element) => {
+        element.classList.add("nar_card");
       },
       setupFrontDiv: ({ cityId }, element) => {
         element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${cityId}.jpg`)})`;
       },
     });
+
+    const stocks: CityStocks = {
+      railways: {},
+      table: {},
+    };
+
+    for (let column = 1; column <= 4; column++) {
+      document
+        .getElementById(`nar_cityTable`)
+        .insertAdjacentHTML(
+          "beforeend",
+          `<div id="nar_cityTable-${column}"></div>`,
+        );
+
+      stocks.table[column] = new BgaCards.LineStock(
+        manager,
+        document.getElementById(`nar_cityTable-${column}`),
+        {
+          autoPlace: ({ location, locationArg }) => {
+            return location === "table" && locationArg === column;
+          },
+          direction: "column",
+        },
+      );
+    }
+
+    const { players } = this.game.gamedatas;
+
+    this.game.keysToNumbers(players).forEach((playerId) => {
+      document
+        .getElementById(`nar_railways`)
+        .insertAdjacentHTML(
+          "beforeend",
+          `<div id="nar_railway-${playerId}"></div>`,
+        );
+
+      stocks.railways[playerId] = new BgaCards.LineStock(
+        manager,
+        document.getElementById(`nar_railway-${playerId}`),
+      );
+    });
+
+    this.game.managers.cities = manager;
+    this.game.stocks.cities = stocks;
+  }
+
+  public setup(): void {
+    this.build();
+
+    const { gamedatas, managers } = this.game;
+    const { publicCities } = gamedatas.cities;
+
+    managers.cities.placeCards(publicCities);
   }
 }
 
 export interface CityCard extends Card {
   cityId: number;
+  location: "table" | "railway";
 }
 
 export interface CityManager extends Manager<CityCard> {}
 
 export interface CityStocks {
-  table: {
-    1: LineStock<CityCard>;
-    2: LineStock<CityCard>;
-    3: LineStock<CityCard>;
-    4: LineStock<CityCard>;
-  };
+  railways: Record<number, LineStock<CityCard>>;
+  table: Record<number, LineStock<CityCard>>;
+}
+
+export interface CityDatas {
+  publicCities: CityCard[];
 }

@@ -2,28 +2,110 @@ const BgaAnimations = await globalThis.importEsmLib("bga-animations", "1.x");
 const BgaCards = await globalThis.importEsmLib("bga-cards", "1.x");
 const BgaZoom = await globalThis.importEsmLib("bga-zoom", "1.x");
 
+class Cards {
+    constructor(game) {
+        this.game = game;
+        this.bga = this.game.bga;
+    }
+}
+
+class Cities extends Cards {
+    build() {
+        const manager = new BgaCards.Manager({
+            animationManager: this.game.managers.animations,
+            type: "nar_city",
+            cardHeight: 215.5,
+            cardWidth: 148,
+            isCardVisible: ({ cityId }) => {
+                return !!cityId;
+            },
+            setupDiv: (card, element) => {
+                element.classList.add("nar_card");
+            },
+            setupFrontDiv: ({ cityId }, element) => {
+                element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${cityId}.jpg`)})`;
+            },
+        });
+        const stocks = {
+            railways: {},
+            table: {},
+        };
+        for (let column = 1; column <= 4; column++) {
+            document
+                .getElementById(`nar_cityTable`)
+                .insertAdjacentHTML("beforeend", `<div id="nar_cityTable-${column}"></div>`);
+            stocks.table[column] = new BgaCards.LineStock(manager, document.getElementById(`nar_cityTable-${column}`), {
+                autoPlace: ({ location, locationArg }) => {
+                    return location === "table" && locationArg === column;
+                },
+                direction: "column",
+            });
+        }
+        const { players } = this.game.gamedatas;
+        this.game.keysToNumbers(players).forEach((playerId) => {
+            document
+                .getElementById(`nar_railways`)
+                .insertAdjacentHTML("beforeend", `<div id="nar_railway-${playerId}"></div>`);
+            stocks.railways[playerId] = new BgaCards.LineStock(manager, document.getElementById(`nar_railway-${playerId}`));
+        });
+        this.game.managers.cities = manager;
+        this.game.stocks.cities = stocks;
+    }
+    setup() {
+        this.build();
+        const { gamedatas, managers } = this.game;
+        const { publicCities } = gamedatas.cities;
+        managers.cities.placeCards(publicCities);
+    }
+}
+
 class Game {
     constructor(bga) {
         this.bga = bga;
     }
     setup(gamedatas) {
         this.gamedatas = gamedatas;
-        const isSmallScreen = window.innerWidth <= 400;
+        this.insertBaseHTML();
         this.managers = {
             animations: new BgaAnimations.Manager({
                 animationsActive: () => this.bga.gameui.bgaAnimationsActive(),
             }),
             zoom: new BgaZoom.Manager({
-                element: this.bga.gameArea.getElement(),
-                localStorageZoomKey: `bga-zoom_NAR_${isSmallScreen ? "sm" : "md"}`,
-                defaultZoom: isSmallScreen ? 0.5 : 1,
+                element: document.getElementById("nar_gameArea"),
+                localStorageZoomKey: `bga-zoom_NAR_${window.innerWidth <= 400 ? "sm" : "md"}`,
+                defaultZoom: window.innerWidth <= 400 ? 0.5 : 1,
             }),
         };
+        this.stocks = {};
+        const _Cities = new Cities(this);
+        _Cities.setup();
+        this.registerStates();
         this.setupNotifications();
     }
     setupNotifications() {
         this.bga.notifications.setupPromiseNotifications({
             handlers: this.bga.states.getStateClasses(),
+        });
+    }
+    insertBaseHTML() {
+        this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="nar_gameArea" class="nar_gameArea">
+        <div id="nar_sharedArea" class="nar_sharedArea">
+          <div id="nar_cityTable" class="nar_cityTable"></div>
+        </div>
+        <div id="nar_playArea" class="nar_playArea">
+          <div id="nar_railways" class="nar_railways">
+        <div></div>
+      </div>`);
+    }
+    registerStates() {
+        const states = {};
+        for (const stateName in states) {
+            this.bga.states.register(stateName, states[stateName]);
+        }
+    }
+    keysToNumbers(object) {
+        return Object.keys(object).map((key) => {
+            return Number(key);
         });
     }
 }
