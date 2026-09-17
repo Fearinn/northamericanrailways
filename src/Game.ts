@@ -48,12 +48,12 @@ export class Game {
     this.bga.gameArea.getElement().insertAdjacentHTML(
       "beforeend",
       `<div id="nar_gameArea" class="nar_gameArea">
+        <div id="nar_playArea" class="nar_playArea">
+          <div id="nar_railways" class="nar_railways"></div>
+        </div>
         <div id="nar_sharedArea" class="nar_sharedArea">
           <div id="nar_cityTable" class="nar_cityTable"></div>
         </div>
-        <div id="nar_playArea" class="nar_playArea">
-          <div id="nar_railways" class="nar_railways">
-        <div></div>
       </div>`,
     );
   }

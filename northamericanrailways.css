@@ -8,14 +8,50 @@
  * See http://en.boardgamearena.com/#!doc/Studio for more information.
  * -----
  */
+:root {
+  --nar-cityWidth: 145.6px;
+}
+
+.nar_cityTable {
+  display: flex;
+  gap: 8px;
+  width: calc(var(--nar-cityWidth) * 4 + 24px);
+}
+
+.nar_railways {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.nar_card {
+  background-size: cover;
+}
+.nar_card .bga-cards_card-side {
+  background-size: cover;
+}
+
+.nar_sharedArea {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.nar_playArea {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
 #bga-zoom-wrapper {
   direction: ltr;
 }
 
-.gch_gameArea {
+.nar_gameArea {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32px;
+  gap: 16px;
   padding: 4px 16px;
 }

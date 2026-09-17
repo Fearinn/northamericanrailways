@@ -14,10 +14,10 @@ class Cities extends Cards {
         const manager = new BgaCards.Manager({
             animationManager: this.game.managers.animations,
             type: "nar_city",
-            cardHeight: 215.5,
-            cardWidth: 148,
+            cardHeight: 100,
+            cardWidth: 145.6,
             isCardVisible: ({ cityId }) => {
-                return !!cityId;
+                return cityId !== undefined;
             },
             setupDiv: (card, element) => {
                 element.classList.add("nar_card");
@@ -46,7 +46,12 @@ class Cities extends Cards {
             document
                 .getElementById(`nar_railways`)
                 .insertAdjacentHTML("beforeend", `<div id="nar_railway-${playerId}"></div>`);
-            stocks.railways[playerId] = new BgaCards.LineStock(manager, document.getElementById(`nar_railway-${playerId}`));
+            stocks.railways[playerId] = new BgaCards.LineStock(manager, document.getElementById(`nar_railway-${playerId}`), {
+                center: false,
+                autoPlace: ({ location, locationArg }) => {
+                    return location === "railway" && locationArg === playerId;
+                },
+            });
         });
         this.game.managers.cities = manager;
         this.game.stocks.cities = stocks;
@@ -89,12 +94,12 @@ class Game {
     }
     insertBaseHTML() {
         this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="nar_gameArea" class="nar_gameArea">
+        <div id="nar_playArea" class="nar_playArea">
+          <div id="nar_railways" class="nar_railways"></div>
+        </div>
         <div id="nar_sharedArea" class="nar_sharedArea">
           <div id="nar_cityTable" class="nar_cityTable"></div>
         </div>
-        <div id="nar_playArea" class="nar_playArea">
-          <div id="nar_railways" class="nar_railways">
-        <div></div>
       </div>`);
     }
     registerStates() {

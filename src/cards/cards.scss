@@ -1,1 +1,21 @@
 @use "Cities/Cities.scss";
+
+.nar_card {
+  background-size: cover;
+
+  .bga-cards_card-side {
+    background-size: cover;
+  }
+}
+
+.nar_sharedArea {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.nar_playArea {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}

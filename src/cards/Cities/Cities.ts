@@ -7,10 +7,10 @@ export class Cities extends Cards {
     const manager = new BgaCards.Manager<CityCard>({
       animationManager: this.game.managers.animations,
       type: "nar_city",
-      cardHeight: 215.5,
-      cardWidth: 148,
+      cardHeight: 100,
+      cardWidth: 145.6,
       isCardVisible: ({ cityId }) => {
-        return !!cityId;
+        return cityId !== undefined;
       },
       setupDiv: (card, element) => {
         element.classList.add("nar_card");
@@ -58,6 +58,12 @@ export class Cities extends Cards {
       stocks.railways[playerId] = new BgaCards.LineStock(
         manager,
         document.getElementById(`nar_railway-${playerId}`),
+        {
+          center: false,
+          autoPlace: ({ location, locationArg }) => {
+            return location === "railway" && locationArg === playerId;
+          },
+        },
       );
     });
 

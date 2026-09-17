@@ -65,7 +65,7 @@ class Cities
 
     public function getDatas(int $currentPlayerId): array
     {
-        $publicCities = $this->manager->getItemsByFieldName("location", ["table"]);
+        $publicCities = $this->manager->getItemsByFieldName("location", ["table", "railway"]);
 
         return [
             "publicCities" => $publicCities,
