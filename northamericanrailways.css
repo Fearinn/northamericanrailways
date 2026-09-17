@@ -25,6 +25,16 @@
   width: 100%;
 }
 
+:root {
+  --nar-shareWidth: var(--nar-cityWidth);
+}
+
+.nar_shareTable {
+  display: flex;
+  gap: 8px;
+  width: calc(var(--nar-shareWidth) * 4 + 24px);
+}
+
 .nar_card {
   background-size: cover;
 }
@@ -34,6 +44,7 @@
 
 .nar_sharedArea {
   display: flex;
+  align-items: start;
   justify-content: center;
   gap: 16px;
 }

@@ -1,0 +1,9 @@
+:root {
+  --nar-shareWidth: var(--nar-cityWidth);
+}
+
+.nar_shareTable {
+  display: flex;
+  gap: 8px;
+  width: calc(var(--nar-shareWidth) * 4 + 8px * 3);
+}

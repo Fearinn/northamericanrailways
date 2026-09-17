@@ -2,6 +2,7 @@ import { Manager as AnimationManager } from "../bga-animations";
 import { Manager as ZoomManager } from "../bga-zoom";
 import { CardDatas, CardManagers, CardStocks } from "./cards/Cards";
 import { Cities } from "./cards/Cities/Cities";
+import { Shares } from "./cards/Shares/Shares";
 import { BgaAnimations, BgaZoom } from "./libs";
 
 export class Game {
@@ -34,6 +35,9 @@ export class Game {
     const _Cities = new Cities(this);
     _Cities.setup();
 
+    const _Shares = new Shares(this);
+    _Shares.setup();
+
     this.registerStates();
     this.setupNotifications();
   }
@@ -52,6 +56,7 @@ export class Game {
           <div id="nar_railways" class="nar_railways"></div>
         </div>
         <div id="nar_sharedArea" class="nar_sharedArea">
+          <div id="nar_shareTable" class="nar_shareTable"></div>
           <div id="nar_cityTable" class="nar_cityTable"></div>
         </div>
       </div>`,

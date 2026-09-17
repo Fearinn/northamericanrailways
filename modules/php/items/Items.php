@@ -13,12 +13,25 @@ class Items
         $this->game = $game;
     }
 
+    public function setup(): void
+    {
+        $Cities = new Cities($this->game);
+        $Cities->initDb();
+        $Cities->setup();
+
+        $Shares = new Shares($this->game);
+        $Shares->initDb();
+        $Shares->setup();
+    }
+
     public function getDatas(int $currentPlayerId): array
     {
         $Cities = new Cities($this->game);
+        $Shares = new Shares($this->game);
 
         return [
             "cities" => $Cities->getDatas($currentPlayerId),
+            "shares" => $Shares->getDatas($currentPlayerId),
         ];
     }
 }

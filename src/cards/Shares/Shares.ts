@@ -1,0 +1,74 @@
+import { LineStock, Manager } from "../../../bga-cards";
+import { BgaCards } from "../../libs";
+import { Card, Cards } from "../Cards";
+
+export class Shares extends Cards {
+  private build(): void {
+    const manager = new BgaCards.Manager<ShareCard>({
+      animationManager: this.game.managers.animations,
+      type: "nar_share",
+      cardHeight: 100,
+      cardWidth: 145.6,
+      isCardVisible: ({ companyId }) => {
+        return companyId !== undefined;
+      },
+      setupDiv: (card, element) => {
+        element.classList.add("nar_card");
+      },
+      setupFrontDiv: ({ companyId }, element) => {
+        element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`shares/share_${companyId}.jpg`)})`;
+      },
+    });
+
+    const stocks: ShareStocks = {
+      table: {},
+    };
+
+    for (let column = 1; column <= 4; column++) {
+      document
+        .getElementById(`nar_shareTable`)
+        .insertAdjacentHTML(
+          "beforeend",
+          `<div id="nar_shareTable-${column}"></div>`,
+        );
+
+      stocks.table[column] = new BgaCards.LineStock(
+        manager,
+        document.getElementById(`nar_shareTable-${column}`),
+        {
+          autoPlace: ({ location, locationArg }) => {
+            return location === "table" && locationArg === column;
+          },
+          direction: "column",
+        },
+      );
+    }
+
+    this.game.managers.shares = manager;
+    this.game.stocks.shares = stocks;
+  }
+
+  public setup(): void {
+    this.build();
+
+    const { gamedatas, managers } = this.game;
+    const { publicShares } = gamedatas.shares;
+
+    managers.shares.placeCards(publicShares);
+  }
+}
+
+export interface ShareCard extends Card {
+  companyId: number;
+  location: "table" | "hand";
+}
+
+export interface ShareManager extends Manager<ShareCard> {}
+
+export interface ShareStocks {
+  table: Record<number, LineStock<ShareCard>>;
+}
+
+export interface ShareDatas {
+  publicShares: ShareCard[];
+}

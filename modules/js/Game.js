@@ -64,6 +64,48 @@ class Cities extends Cards {
     }
 }
 
+class Shares extends Cards {
+    build() {
+        const manager = new BgaCards.Manager({
+            animationManager: this.game.managers.animations,
+            type: "nar_share",
+            cardHeight: 100,
+            cardWidth: 145.6,
+            isCardVisible: ({ companyId }) => {
+                return companyId !== undefined;
+            },
+            setupDiv: (card, element) => {
+                element.classList.add("nar_card");
+            },
+            setupFrontDiv: ({ companyId }, element) => {
+                element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`shares/share_${companyId}.jpg`)})`;
+            },
+        });
+        const stocks = {
+            table: {},
+        };
+        for (let column = 1; column <= 4; column++) {
+            document
+                .getElementById(`nar_shareTable`)
+                .insertAdjacentHTML("beforeend", `<div id="nar_shareTable-${column}"></div>`);
+            stocks.table[column] = new BgaCards.LineStock(manager, document.getElementById(`nar_shareTable-${column}`), {
+                autoPlace: ({ location, locationArg }) => {
+                    return location === "table" && locationArg === column;
+                },
+                direction: "column",
+            });
+        }
+        this.game.managers.shares = manager;
+        this.game.stocks.shares = stocks;
+    }
+    setup() {
+        this.build();
+        const { gamedatas, managers } = this.game;
+        const { publicShares } = gamedatas.shares;
+        managers.shares.placeCards(publicShares);
+    }
+}
+
 class Game {
     constructor(bga) {
         this.bga = bga;
@@ -84,6 +126,8 @@ class Game {
         this.stocks = {};
         const _Cities = new Cities(this);
         _Cities.setup();
+        const _Shares = new Shares(this);
+        _Shares.setup();
         this.registerStates();
         this.setupNotifications();
     }
@@ -98,6 +142,7 @@ class Game {
           <div id="nar_railways" class="nar_railways"></div>
         </div>
         <div id="nar_sharedArea" class="nar_sharedArea">
+          <div id="nar_shareTable" class="nar_shareTable"></div>
           <div id="nar_cityTable" class="nar_cityTable"></div>
         </div>
       </div>`);
