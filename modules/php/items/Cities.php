@@ -15,11 +15,13 @@ class Cities
     protected readonly Game $game;
     protected readonly ItemManager $manager;
     protected readonly array $CITIES;
+    protected readonly array $COMPANIES;
 
     public function __construct(Game $game)
     {
         $this->game = $game;
         $this->CITIES = $this->game->CITIES;
+        $this->COMPANIES = $this->game->COMPANIES;
 
         $this->manager = $this->game->bga->itemManagerFactory->createItemManager(
             City::class,
@@ -35,14 +37,13 @@ class Cities
     public function setup()
     {
         $cities = [];
-        $players = $this->game->loadPlayersBasicInfos();
 
         foreach ($this->CITIES as $cityId => $CITY) {
             if ($cityId === 0) {
-                foreach ($players as $playerId => $player) {
+                foreach ($this->COMPANIES as $companyId => $COMPANY) {
                     $cities[] = [
                         "location" => "railway",
-                        "locationArg" => $playerId,
+                        "locationArg" => $companyId,
                         "cityId" => $cityId
                     ];
                 }

@@ -45,27 +45,25 @@ export class Cities extends Cards {
       );
     }
 
-    const { players } = this.game.gamedatas;
-
-    this.game.keysToNumbers(players).forEach((playerId) => {
+    for (let companyId = 1; companyId <= 5; companyId++) {
       document
         .getElementById(`nar_railways`)
         .insertAdjacentHTML(
           "beforeend",
-          `<div id="nar_railway-${playerId}"></div>`,
+          `<div id="nar_railway-${companyId}"></div>`,
         );
 
-      stocks.railways[playerId] = new BgaCards.LineStock(
+      stocks.railways[companyId] = new BgaCards.LineStock(
         manager,
-        document.getElementById(`nar_railway-${playerId}`),
+        document.getElementById(`nar_railway-${companyId}`),
         {
           center: false,
           autoPlace: ({ location, locationArg }) => {
-            return location === "railway" && locationArg === playerId;
+            return location === "railway" && locationArg === companyId;
           },
         },
       );
-    });
+    }
 
     this.game.managers.cities = manager;
     this.game.stocks.cities = stocks;
