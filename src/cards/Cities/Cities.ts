@@ -50,7 +50,7 @@ export class Cities extends Cards {
         .getElementById(`nar_railways`)
         .insertAdjacentHTML(
           "beforeend",
-          `<div id="nar_railway-${companyId}"></div>`,
+          `<div id="nar_railway-${companyId}" class="nar_railway"></div>`,
         );
 
       stocks.railways[companyId] = new BgaCards.LineStock(

@@ -44,7 +44,7 @@ class Cities extends Cards {
         for (let companyId = 1; companyId <= 5; companyId++) {
             document
                 .getElementById(`nar_railways`)
-                .insertAdjacentHTML("beforeend", `<div id="nar_railway-${companyId}"></div>`);
+                .insertAdjacentHTML("beforeend", `<div id="nar_railway-${companyId}" class="nar_railway"></div>`);
             stocks.railways[companyId] = new BgaCards.LineStock(manager, document.getElementById(`nar_railway-${companyId}`), {
                 center: false,
                 autoPlace: ({ location, locationArg }) => {
@@ -105,6 +105,47 @@ class Shares extends Cards {
     }
 }
 
+class Trains extends Cards {
+    build() {
+        const manager = new BgaCards.Manager({
+            animationManager: this.game.managers.animations,
+            type: "nar_train",
+            cardHeight: 50,
+            cardWidth: 72.8,
+            isCardVisible: ({ companyId }) => {
+                return companyId !== undefined;
+            },
+            setupDiv: (card, element) => {
+                element.classList.add("nar_card");
+            },
+            setupFrontDiv: ({ companyId }, element) => {
+                element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`trains/train_${companyId}.png`)})`;
+            },
+        });
+        const stocks = {
+            railways: {},
+        };
+        for (let companyId = 1; companyId <= 5; companyId++) {
+            document
+                .getElementById(`nar_railway-${companyId}`)
+                .insertAdjacentHTML("afterbegin", `<div id="nar_railwayTrain-${companyId}" class="nar_railwayTrain"></div>`);
+            stocks.railways[companyId] = new BgaCards.CardStock(manager, document.getElementById(`nar_railwayTrain-${companyId}`), {
+                autoPlace: ({ location, locationArg }) => {
+                    return location === "railway" && locationArg === companyId;
+                },
+            });
+        }
+        this.game.managers.trains = manager;
+        this.game.stocks.trains = stocks;
+    }
+    setup() {
+        this.build();
+        const { managers, gamedatas } = this.game;
+        const { publicTrains } = gamedatas.trains;
+        managers.trains.placeCards(publicTrains);
+    }
+}
+
 class Game {
     constructor(bga) {
         this.bga = bga;
@@ -127,6 +168,8 @@ class Game {
         _Cities.setup();
         const _Shares = new Shares(this);
         _Shares.setup();
+        const _Trains = new Trains(this);
+        _Trains.setup();
         this.registerStates();
         this.setupNotifications();
     }

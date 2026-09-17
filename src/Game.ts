@@ -3,6 +3,7 @@ import { Manager as ZoomManager } from "../bga-zoom";
 import { CardDatas, CardManagers, CardStocks } from "./cards/Cards";
 import { Cities } from "./cards/Cities/Cities";
 import { Shares } from "./cards/Shares/Shares";
+import { Trains } from "./cards/Trains/Trains";
 import { BgaAnimations, BgaZoom } from "./libs";
 
 export class Game {
@@ -37,6 +38,9 @@ export class Game {
 
     const _Shares = new Shares(this);
     _Shares.setup();
+
+    const _Trains = new Trains(this);
+    _Trains.setup();
 
     this.registerStates();
     this.setupNotifications();

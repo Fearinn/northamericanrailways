@@ -22,16 +22,22 @@ class Items
         $Shares = new Shares($this->game);
         $Shares->initDb();
         $Shares->setup();
+
+        $Trains = new Trains($this->game);
+        $Trains->initDb();
+        $Trains->setup();
     }
 
     public function getDatas(int $currentPlayerId): array
     {
         $Cities = new Cities($this->game);
         $Shares = new Shares($this->game);
+        $Trains = new Trains($this->game);
 
         return [
             "cities" => $Cities->getDatas($currentPlayerId),
             "shares" => $Shares->getDatas($currentPlayerId),
+            "trains" => $Trains->getDatas($currentPlayerId),
         ];
     }
 }
