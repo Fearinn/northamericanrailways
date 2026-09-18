@@ -10,6 +10,11 @@ class Cards {
 }
 
 class Cities extends Cards {
+    constructor(game) {
+        super(game);
+        const { cities } = this.game.gamedatas;
+        this.CITIES = cities.CITIES;
+    }
     build() {
         const manager = new BgaCards.Manager({
             animationManager: this.game.managers.animations,
@@ -24,6 +29,8 @@ class Cities extends Cards {
             },
             setupFrontDiv: ({ cityId }, element) => {
                 element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${cityId}.jpg`)})`;
+                const { label } = this.CITIES[cityId];
+                this.bga.gameui.addTooltip(element.id, _(label), "");
             },
         });
         const stocks = {
@@ -64,6 +71,9 @@ class Cities extends Cards {
 }
 
 class Shares extends Cards {
+    constructor(game) {
+        super(game);
+    }
     build() {
         const manager = new BgaCards.Manager({
             animationManager: this.game.managers.animations,
@@ -106,6 +116,9 @@ class Shares extends Cards {
 }
 
 class Trains extends Cards {
+    constructor(game) {
+        super(game);
+    }
     build() {
         const manager = new BgaCards.Manager({
             animationManager: this.game.managers.animations,

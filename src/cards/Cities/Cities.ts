@@ -1,8 +1,18 @@
 import { LineStock, Manager } from "../../../bga-cards";
+import { Game } from "../../Game";
 import { BgaCards } from "../../libs";
 import { Card, Cards } from "../Cards";
 
 export class Cities extends Cards {
+  protected readonly CITIES: CityDatas["CITIES"];
+
+  constructor(game: Game) {
+    super(game);
+
+    const { cities } = this.game.gamedatas;
+    this.CITIES = cities.CITIES;
+  }
+
   private build(): void {
     const manager = new BgaCards.Manager<CityCard>({
       animationManager: this.game.managers.animations,
@@ -17,6 +27,9 @@ export class Cities extends Cards {
       },
       setupFrontDiv: ({ cityId }, element) => {
         element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${cityId}.jpg`)})`;
+
+        const { label } = this.CITIES[cityId];
+        this.bga.gameui.addTooltip(element.id, _(label), "");
       },
     });
 
@@ -71,10 +84,8 @@ export class Cities extends Cards {
 
   public setup(): void {
     this.build();
-
     const { gamedatas, managers } = this.game;
     const { publicCities } = gamedatas.cities;
-
     managers.cities.placeCards(publicCities);
   }
 }
@@ -91,6 +102,14 @@ export interface CityStocks {
   table: Record<number, LineStock<CityCard>>;
 }
 
+interface CITY {
+  label: string;
+  buy: number;
+  income: number;
+  route: number;
+}
+
 export interface CityDatas {
   publicCities: Record<number | string, CityCard>;
+  CITIES: Record<number, CITY>;
 }

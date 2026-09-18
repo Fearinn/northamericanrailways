@@ -1,8 +1,13 @@
 import { LineStock, Manager } from "../../../bga-cards";
+import { Game } from "../../Game";
 import { BgaCards } from "../../libs";
 import { Card, Cards } from "../Cards";
 
 export class Shares extends Cards {
+  constructor(game: Game) {
+    super(game);
+  }
+
   private build(): void {
     const manager = new BgaCards.Manager<ShareCard>({
       animationManager: this.game.managers.animations,
