@@ -2,18 +2,18 @@
 
 $this->COMPANIES = [
     1 => [
-        "colorLabel" => clienttranslate("blue"),
+        "colorLabel" => clienttranslate("Blue"),
     ],
     2 => [
-        "colorLabel" => clienttranslate("green"),
+        "colorLabel" => clienttranslate("Green"),
     ],
     3 => [
-        "colorLabel" => clienttranslate("purple"),
+        "colorLabel" => clienttranslate("Purple"),
     ],
     4 => [
-        "colorLabel" => clienttranslate("red"),
+        "colorLabel" => clienttranslate("Red"),
     ],
     5 => [
-        "colorLabel" => clienttranslate("yellow"),
+        "colorLabel" => clienttranslate("Yellow"),
     ],
 ];

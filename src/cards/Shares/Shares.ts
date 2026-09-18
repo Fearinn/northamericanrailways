@@ -1,5 +1,5 @@
 import { LineStock, Manager } from "../../../bga-cards";
-import { Game } from "../../Game";
+import { Game, NAR_Gamedatas } from "../../Game";
 import { BgaCards } from "../../libs";
 import { Card, Cards } from "../Cards";
 
@@ -22,6 +22,16 @@ export class Shares extends Cards {
       },
       setupFrontDiv: ({ companyId }, element) => {
         element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`shares/share_${companyId}.jpg`)})`;
+        
+        const { colorLabel } = this.COMPANIES[companyId];
+
+        this.bga.gameui.addTooltip(
+          element.id,
+          this.bga.gameui.format_string("${colorLabel} company's share", {
+            colorLabel: _(colorLabel),
+          }),
+          "",
+        );
       },
     });
 
@@ -55,10 +65,8 @@ export class Shares extends Cards {
 
   public setup(): void {
     this.build();
-
     const { gamedatas, managers } = this.game;
     const { publicShares } = gamedatas.shares;
-
     managers.shares.placeCards(publicShares);
   }
 }

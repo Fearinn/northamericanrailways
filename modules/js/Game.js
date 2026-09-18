@@ -6,6 +6,7 @@ class Cards {
     constructor(game) {
         this.game = game;
         this.bga = this.game.bga;
+        this.COMPANIES = this.game.gamedatas.COMPANIES;
     }
 }
 
@@ -88,6 +89,10 @@ class Shares extends Cards {
             },
             setupFrontDiv: ({ companyId }, element) => {
                 element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`shares/share_${companyId}.jpg`)})`;
+                const { colorLabel } = this.COMPANIES[companyId];
+                this.bga.gameui.addTooltip(element.id, this.bga.gameui.format_string("${colorLabel} company's share", {
+                    colorLabel: _(colorLabel),
+                }), "");
             },
         });
         const stocks = {
@@ -133,6 +138,10 @@ class Trains extends Cards {
             },
             setupFrontDiv: ({ companyId }, element) => {
                 element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`trains/train_${companyId}.png`)})`;
+                const { colorLabel } = this.COMPANIES[companyId];
+                this.bga.gameui.addTooltip(element.id, this.bga.gameui.format_string("${colorLabel} company's marker", {
+                    colorLabel: _(colorLabel),
+                }), "");
             },
         });
         const stocks = {

@@ -7,10 +7,12 @@ import { TrainDatas, TrainManager, TrainStocks } from "./Trains/Trains";
 export class Cards {
   protected readonly game: Game;
   protected readonly bga: Bga<NAR_Player, NAR_Gamedatas>;
+  protected readonly COMPANIES: NAR_Gamedatas["COMPANIES"];
 
   constructor(game: Game) {
     this.game = game;
     this.bga = this.game.bga;
+    this.COMPANIES = this.game.gamedatas.COMPANIES;
   }
 }
 
@@ -32,8 +34,13 @@ export interface CardStocks {
   trains?: TrainStocks;
 }
 
+interface COMPANY {
+  colorLabel: string;
+}
+
 export interface CardDatas {
   cities?: CityDatas;
   shares?: ShareDatas;
   trains?: TrainDatas;
+  COMPANIES: Record<number, COMPANY>;
 }

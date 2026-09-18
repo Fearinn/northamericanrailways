@@ -10,7 +10,7 @@ export class Game {
   public bga: Bga<NAR_Player, NAR_Gamedatas>;
   public gamedatas: NAR_Gamedatas;
   public managers: Managers;
-  public stocks: CardStocks;
+  public stocks: Stocks;
 
   constructor(bga: Bga<NAR_Player, NAR_Gamedatas>) {
     this.bga = bga;
