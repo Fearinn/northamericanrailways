@@ -70,5 +70,5 @@ export interface ShareStocks {
 }
 
 export interface ShareDatas {
-  publicShares: ShareCard[];
+  publicShares: Record<number | string, ShareCard>;
 }

@@ -70,6 +70,7 @@ class Cities
 
         return [
             "publicCities" => $publicCities,
+            "CITIES" => $this->CITIES,
         ];
     }
 }

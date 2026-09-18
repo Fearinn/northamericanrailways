@@ -46,6 +46,7 @@ class Game extends \Bga\GameFramework\Table
     {
         $gamedatas = [
             "players" => $this->getPlayersData(),
+            "COMPANIES" => $this->COMPANIES,
         ];
 
         $gamedatas = array_merge(

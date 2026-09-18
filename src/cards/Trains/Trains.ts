@@ -67,5 +67,5 @@ export interface TrainStocks {
 }
 
 export interface TrainDatas {
-  publicTrains: TrainCard[];
+  publicTrains: Record<number | string, TrainCard>;
 }

@@ -92,5 +92,5 @@ export interface CityStocks {
 }
 
 export interface CityDatas {
-  publicCities: CityCard[];
+  publicCities: Record<number | string, CityCard>;
 }
