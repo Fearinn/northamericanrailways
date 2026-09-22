@@ -186,12 +186,14 @@ class Game {
             }),
         };
         this.stocks = {};
+        this.counters = {};
         const _Cities = new Cities(this);
         _Cities.setup();
         const _Shares = new Shares(this);
         _Shares.setup();
         const _Trains = new Trains(this);
         _Trains.setup();
+        const playerId = this.bga.players.getCurrentPlayerId();
         this.registerStates();
         this.setupNotifications();
     }
@@ -201,6 +203,11 @@ class Game {
         });
     }
     insertBaseHTML() {
+        this.keysToNumbers(this.gamedatas.players).forEach((playerId) => {
+            this.bga.playerPanels
+                .getElement(playerId)
+                .insertAdjacentHTML("beforeend", `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel"></div>`);
+        });
         this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="nar_gameArea" class="nar_gameArea">
         <div id="nar_playArea" class="nar_playArea">
           <div id="nar_railways" class="nar_railways"></div>

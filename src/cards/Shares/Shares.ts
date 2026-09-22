@@ -22,7 +22,7 @@ export class Shares extends Cards {
       },
       setupFrontDiv: ({ companyId }, element) => {
         element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`shares/share_${companyId}.jpg`)})`;
-        
+
         const { colorLabel } = this.COMPANIES[companyId];
 
         this.bga.gameui.addTooltip(
@@ -84,4 +84,5 @@ export interface ShareStocks {
 
 export interface ShareDatas {
   publicShares: Record<number | string, ShareCard>;
+  handCounts: Record<number, number>;
 }

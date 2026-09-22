@@ -28,11 +28,19 @@ class Game extends \Bga\GameFramework\Table
     public readonly array $CITIES;
     public readonly array $COMPANIES;
 
+    /** @var array<int, \Bga\GameFramework\Components\Counters\TableCounter> */
+    public array $capital;
+
     public function __construct()
     {
         require "_material/material.inc.php";
-
         parent::__construct();
+
+        $this->capital = [];
+
+        foreach ($this->COMPANIES as $companyId => $COMPANY) {
+            $this->capital[$companyId] = $this->counterFactory->createTableCounter("capital_{$companyId}");
+        }
     }
 
     public function getGameProgression()
@@ -47,12 +55,13 @@ class Game extends \Bga\GameFramework\Table
         $gamedatas = [
             "players" => $this->getPlayersData(),
             "COMPANIES" => $this->COMPANIES,
+            "capital" => [],
+            ...new Items($this)->getDatas($currentPlayerId),
         ];
 
-        $gamedatas = array_merge(
-            $gamedatas,
-            new Items($this)->getDatas($currentPlayerId),
-        );
+        foreach ($this->COMPANIES as $companyId => $COMPANY) {
+            $this->capital[$companyId]->fillResult($gamedatas["capital"], "{$companyId}");
+        }
 
         return $gamedatas;
     }
@@ -60,14 +69,14 @@ class Game extends \Bga\GameFramework\Table
     protected function setupNewGame($players, $options = [])
     {
         $gameinfos = $this->getGameinfos();
-        $default_colors = $gameinfos['player_colors'];
+        $defaultColors = $gameinfos['player_colors'];
 
         $query_values = [];
 
-        foreach ($players as $player_id => $player) {
+        foreach ($players as $playerId => $player) {
             $query_values[] = vsprintf("(%s, '%s', '%s')", [
-                $player_id,
-                array_shift($default_colors),
+                $playerId,
+                array_shift($defaultColors),
                 addslashes($player["player_name"]),
             ]);
         }
@@ -84,6 +93,16 @@ class Game extends \Bga\GameFramework\Table
 
         $Items = new Items($this);
         $Items->setup();
+
+        $initialMoney = 20 - (count($players) - 3) * 3;
+
+        foreach ($players as $playerId => $player) {
+            $this->playerScore->set($playerId, $initialMoney);
+        }
+
+        foreach ($this->COMPANIES as $companyId => $COMPANY) {
+            $this->capital[$companyId]->initDb();
+        }
 
         $this->activeNextPlayer();
         return PlayerTurn::class;

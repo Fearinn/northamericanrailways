@@ -7,10 +7,11 @@ import { Trains } from "./cards/Trains/Trains";
 import { BgaAnimations, BgaZoom } from "./libs";
 
 export class Game {
-  public bga: Bga<NAR_Player, NAR_Gamedatas>;
+  public readonly bga: Bga<NAR_Player, NAR_Gamedatas>;
   public gamedatas: NAR_Gamedatas;
   public managers: Managers;
   public stocks: Stocks;
+  public counters: Counters;
 
   constructor(bga: Bga<NAR_Player, NAR_Gamedatas>) {
     this.bga = bga;
@@ -32,6 +33,7 @@ export class Game {
     };
 
     this.stocks = {};
+    this.counters = {};
 
     const _Cities = new Cities(this);
     _Cities.setup();
@@ -41,6 +43,8 @@ export class Game {
 
     const _Trains = new Trains(this);
     _Trains.setup();
+
+    const playerId = this.bga.players.getCurrentPlayerId();
 
     this.registerStates();
     this.setupNotifications();
@@ -53,6 +57,15 @@ export class Game {
   }
 
   private insertBaseHTML() {
+    this.keysToNumbers(this.gamedatas.players).forEach((playerId) => {
+      this.bga.playerPanels
+        .getElement(playerId)
+        .insertAdjacentHTML(
+          "beforeend",
+          `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel"></div>`,
+        );
+    });
+
     this.bga.gameArea.getElement().insertAdjacentHTML(
       "beforeend",
       `<div id="nar_gameArea" class="nar_gameArea">
@@ -84,7 +97,10 @@ export class Game {
 
 export interface NAR_Player extends Player {}
 
-export interface NAR_Gamedatas extends Gamedatas<NAR_Player>, CardDatas {}
+export interface NAR_Gamedatas extends Gamedatas<NAR_Player>, CardDatas {
+  money: number;
+  capital: Record<number, number>;
+}
 
 interface Managers extends CardManagers {
   animations: AnimationManager;
@@ -92,3 +108,5 @@ interface Managers extends CardManagers {
 }
 
 interface Stocks extends CardStocks {}
+
+interface Counters {}

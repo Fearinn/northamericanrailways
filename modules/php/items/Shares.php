@@ -53,12 +53,26 @@ class Shares
         }
     }
 
+    public function getHandCounts(): array
+    {
+        $players = $this->game->loadPlayersBasicInfos();
+        $handCounts = [];
+
+        foreach ($players as $playerId => $player) {
+            $handCounts[$playerId] = $this->manager->countItemsInLocation(["hand", $playerId]);
+        }
+
+        return $handCounts;
+    }
+
     public function getDatas(int $currentPlayerId): array
     {
         $publicShares = $this->manager->getItemsByFieldName("location", ["table", "hand"]);
+        $handCounts = $this->getHandCounts();
 
         return [
             "publicShares" => $publicShares,
+            "handCounts" => $handCounts,
         ];
     }
 }
