@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace Bga\Games\NorthAmericanRailways;
 
+use Bga\GameFramework\Components\Counters\CounterVisibility;
+use Bga\GameFramework\Components\Counters\PlayerCounter;
 use Bga\Games\NorthAmericanRailways\items\Items;
 use Bga\Games\NorthAmericanRailways\States\PlayerTurn;
 
@@ -27,6 +29,7 @@ class Game extends \Bga\GameFramework\Table
 {
     public readonly array $CITIES;
     public readonly array $COMPANIES;
+    public readonly PlayerCounter $money;
 
     /** @var array<int, \Bga\GameFramework\Components\Counters\TableCounter> */
     public array $capital;
@@ -35,6 +38,13 @@ class Game extends \Bga\GameFramework\Table
     {
         require "_material/material.inc.php";
         parent::__construct();
+
+        $this->money = $this->counterFactory->createPlayerCounter(
+            "money",
+            min: 0,
+            visibility: CounterVisibility::SELF,
+            strict: true
+        );
 
         $this->capital = [];
 
@@ -56,12 +66,18 @@ class Game extends \Bga\GameFramework\Table
             "players" => $this->getPlayersData(),
             "COMPANIES" => $this->COMPANIES,
             "capital" => [],
-            ...new Items($this)->getDatas($currentPlayerId),
         ];
 
         foreach ($this->COMPANIES as $companyId => $COMPANY) {
             $this->capital[$companyId]->fillResult($gamedatas["capital"], "{$companyId}");
         }
+
+        $this->money->fillResult($gamedatas, currentPlayerId: $currentPlayerId);
+
+        $gamedatas = array_merge(
+            $gamedatas,
+            new Items($this)->getDatas($currentPlayerId)
+        );
 
         return $gamedatas;
     }
@@ -95,10 +111,7 @@ class Game extends \Bga\GameFramework\Table
         $Items->setup();
 
         $initialMoney = 20 - (count($players) - 3) * 3;
-
-        foreach ($players as $playerId => $player) {
-            $this->playerScore->set($playerId, $initialMoney);
-        }
+        $this->money->initDb(array_keys($players), $initialMoney);
 
         foreach ($this->COMPANIES as $companyId => $COMPANY) {
             $this->capital[$companyId]->initDb();

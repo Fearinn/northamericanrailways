@@ -194,6 +194,13 @@ class Game {
         const _Trains = new Trains(this);
         _Trains.setup();
         const playerId = this.bga.players.getCurrentPlayerId();
+        const { money } = this.bga.players.getCurrentPlayer();
+        this.counters.money = new ebg.counter();
+        this.counters.money.create(`nar_moneyCount`, {
+            value: money,
+            playerCounter: "money",
+            playerId,
+        });
         this.registerStates();
         this.setupNotifications();
     }
@@ -208,6 +215,12 @@ class Game {
                 .getElement(playerId)
                 .insertAdjacentHTML("beforeend", `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel"></div>`);
         });
+        const playerId = this.bga.players.getCurrentPlayerId();
+        document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML("beforeend", `<div id="nar_money" class="nar_money">
+        <span id="nar_moneyCounter" class="nar_moneyCounter">
+          $<span id="nar_moneyCount" class="nar_moneyCount"></span>
+        </span>
+      </div>`);
         this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="nar_gameArea" class="nar_gameArea">
         <div id="nar_playArea" class="nar_playArea">
           <div id="nar_railways" class="nar_railways"></div>

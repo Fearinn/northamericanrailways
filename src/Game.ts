@@ -45,6 +45,15 @@ export class Game {
     _Trains.setup();
 
     const playerId = this.bga.players.getCurrentPlayerId();
+    const { money } = this.bga.players.getCurrentPlayer();
+
+    this.counters.money = new ebg.counter();
+
+    this.counters.money.create(`nar_moneyCount`, {
+      value: money,
+      playerCounter: "money",
+      playerId,
+    });
 
     this.registerStates();
     this.setupNotifications();
@@ -65,6 +74,17 @@ export class Game {
           `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel"></div>`,
         );
     });
+
+    const playerId = this.bga.players.getCurrentPlayerId();
+
+    document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML(
+      "beforeend",
+      `<div id="nar_money" class="nar_money">
+        <span id="nar_moneyCounter" class="nar_moneyCounter">
+          $<span id="nar_moneyCount" class="nar_moneyCount"></span>
+        </span>
+      </div>`,
+    );
 
     this.bga.gameArea.getElement().insertAdjacentHTML(
       "beforeend",
@@ -95,10 +115,11 @@ export class Game {
   }
 }
 
-export interface NAR_Player extends Player {}
+export interface NAR_Player extends Player {
+  money?: number;
+}
 
 export interface NAR_Gamedatas extends Gamedatas<NAR_Player>, CardDatas {
-  money: number;
   capital: Record<number, number>;
 }
 
@@ -109,4 +130,6 @@ interface Managers extends CardManagers {
 
 interface Stocks extends CardStocks {}
 
-interface Counters {}
+interface Counters {
+  money?: Counter;
+}
