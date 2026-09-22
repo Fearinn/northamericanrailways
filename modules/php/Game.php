@@ -3,7 +3,7 @@
 /**
  *------
  * BGA framework: Gregory Isabelli & Emmanuel Colin & BoardGameArena
- * NorthAmericanRailways implementation : © Matheus Gomes matheusgomesforwork@gmail.com
+ * NorthAmericanRailways implementation : © Matheus Gomes mrfixer.dev@gmail.com
  *
  * This code has been produced on the BGA studio platform for use on http://boardgamearena.com.
  * See http://en.boardgamearena.com/#!doc/Studio for more information.
