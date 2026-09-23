@@ -84,5 +84,5 @@ export interface ShareStocks {
 
 export interface ShareDatas {
   publicShares: Record<number | string, ShareCard>;
-  handCounts: Record<number, number>;
+  handCounts: Record<number, Record<number, number>>;
 }

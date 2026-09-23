@@ -19,6 +19,8 @@ export class Game {
 
   public setup(gamedatas: NAR_Gamedatas) {
     this.gamedatas = gamedatas;
+    this.stocks = {};
+    this.counters = {};
     this.insertBaseHTML();
 
     this.managers = {
@@ -32,9 +34,6 @@ export class Game {
       }),
     };
 
-    this.stocks = {};
-    this.counters = {};
-
     const _Cities = new Cities(this);
     _Cities.setup();
 
@@ -43,17 +42,6 @@ export class Game {
 
     const _Trains = new Trains(this);
     _Trains.setup();
-
-    const playerId = this.bga.players.getCurrentPlayerId();
-    const { money } = this.bga.players.getCurrentPlayer();
-
-    this.counters.money = new ebg.counter();
-
-    this.counters.money.create(`nar_moneyCount`, {
-      value: money,
-      playerCounter: "money",
-      playerId,
-    });
 
     this.registerStates();
     this.setupNotifications();
@@ -66,25 +54,73 @@ export class Game {
   }
 
   private insertBaseHTML() {
-    this.keysToNumbers(this.gamedatas.players).forEach((playerId) => {
-      this.bga.playerPanels
-        .getElement(playerId)
-        .insertAdjacentHTML(
+    const { players, COMPANIES, shares } = this.gamedatas;
+
+    this.keysToNumbers(players).forEach((playerId) => {
+      this.bga.playerPanels.getElement(playerId).insertAdjacentHTML(
+        "beforeend",
+        `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel">
+          <div id="nar_shareCounters-${playerId}" class="nar_shareCounters"></div>
+        </div>`,
+      );
+
+      const countersElement = document.getElementById(
+        `nar_shareCounters-${playerId}`,
+      );
+
+      const counters: Record<number, Counter> = {};
+      const handCounts = shares.handCounts[playerId];
+
+      for (let companyId = 1; companyId <= 5; companyId++) {
+        countersElement.insertAdjacentHTML(
           "beforeend",
-          `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel"></div>`,
+          `<div id="nar_shareCounter-${playerId}-${companyId}" class="nar_shareCounter">
+              <i data-company="${companyId}"></i>
+              <span id="nar_shareCount-${playerId}-${companyId}"></span>
+          </div>`,
         );
+
+        const { colorLabel } = COMPANIES[companyId];
+
+        this.bga.gameui.addTooltip(
+          `nar_shareCounter-${playerId}-${companyId}`,
+          this.bga.gameui.format_string("Shares of ${colorLabel} company", {
+            colorLabel: _(colorLabel),
+          }),
+          "",
+        );
+
+        counters[companyId] = new ebg.counter();
+        counters[companyId].create(`nar_shareCount-${playerId}-${companyId}`, {
+          value: handCounts[companyId],
+        });
+      }
+
+      this.counters.shares = {
+        ...this.counters.shares,
+        [playerId]: counters,
+      };
     });
 
     const playerId = this.bga.players.getCurrentPlayerId();
+    const { money } = this.bga.players.getCurrentPlayer();
 
     document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML(
-      "beforeend",
+      "afterbegin",
       `<div id="nar_money" class="nar_money">
         <span id="nar_moneyCounter" class="nar_moneyCounter">
           $<span id="nar_moneyCount" class="nar_moneyCount"></span>
         </span>
       </div>`,
     );
+
+    this.counters.money = new ebg.counter();
+
+    this.counters.money.create(`nar_moneyCount`, {
+      value: money,
+      playerCounter: "money",
+      playerId,
+    });
 
     this.bga.gameArea.getElement().insertAdjacentHTML(
       "beforeend",
@@ -132,4 +168,5 @@ interface Stocks extends CardStocks {}
 
 interface Counters {
   money?: Counter;
+  shares?: Record<number, Record<number, Counter>>;
 }

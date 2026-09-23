@@ -24,6 +24,9 @@
 
 .nar_playerPanel {
   padding: 4px 2px 0 2px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .nar_money {

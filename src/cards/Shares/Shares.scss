@@ -7,3 +7,48 @@
   gap: 8px;
   width: calc(var(--nar-shareWidth) * 4 + 8px * 3);
 }
+
+.nar_shareCounters {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nar_shareCounter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+
+  i {
+    height: 20px;
+    background-size: cover;
+    filter: drop-shadow(1px 1px 2px black);
+
+    &[data-company="1"] {
+      background-image: url("img/companies/company_1.png");
+      aspect-ratio: 100 / 78;
+    }
+
+    &[data-company="2"] {
+      background-image: url("img/companies/company_2.png");
+      aspect-ratio: 1;
+    }
+
+    &[data-company="3"] {
+      background-image: url("img/companies/company_3.png");
+      aspect-ratio: 100 / 128;
+    }
+
+    &[data-company="4"] {
+      background-image: url("img/companies/company_4.png");
+      aspect-ratio: 100 / 112;
+    }
+
+    &[data-company="5"] {
+      background-image: url("img/companies/company_5.png");
+      aspect-ratio: 100 / 88;
+    }
+  }
+}

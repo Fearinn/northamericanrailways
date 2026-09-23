@@ -174,6 +174,8 @@ class Game {
     }
     setup(gamedatas) {
         this.gamedatas = gamedatas;
+        this.stocks = {};
+        this.counters = {};
         this.insertBaseHTML();
         this.managers = {
             animations: new BgaAnimations.Manager({
@@ -185,22 +187,12 @@ class Game {
                 defaultZoom: window.innerWidth <= 400 ? 0.5 : 1,
             }),
         };
-        this.stocks = {};
-        this.counters = {};
         const _Cities = new Cities(this);
         _Cities.setup();
         const _Shares = new Shares(this);
         _Shares.setup();
         const _Trains = new Trains(this);
         _Trains.setup();
-        const playerId = this.bga.players.getCurrentPlayerId();
-        const { money } = this.bga.players.getCurrentPlayer();
-        this.counters.money = new ebg.counter();
-        this.counters.money.create(`nar_moneyCount`, {
-            value: money,
-            playerCounter: "money",
-            playerId,
-        });
         this.registerStates();
         this.setupNotifications();
     }
@@ -210,17 +202,46 @@ class Game {
         });
     }
     insertBaseHTML() {
-        this.keysToNumbers(this.gamedatas.players).forEach((playerId) => {
-            this.bga.playerPanels
-                .getElement(playerId)
-                .insertAdjacentHTML("beforeend", `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel"></div>`);
+        const { players, COMPANIES, shares } = this.gamedatas;
+        this.keysToNumbers(players).forEach((playerId) => {
+            this.bga.playerPanels.getElement(playerId).insertAdjacentHTML("beforeend", `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel">
+          <div id="nar_shareCounters-${playerId}" class="nar_shareCounters"></div>
+        </div>`);
+            const countersElement = document.getElementById(`nar_shareCounters-${playerId}`);
+            const counters = {};
+            const handCounts = shares.handCounts[playerId];
+            for (let companyId = 1; companyId <= 5; companyId++) {
+                countersElement.insertAdjacentHTML("beforeend", `<div id="nar_shareCounter-${playerId}-${companyId}" class="nar_shareCounter">
+              <i data-company="${companyId}"></i>
+              <span id="nar_shareCount-${playerId}-${companyId}"></span>
+          </div>`);
+                const { colorLabel } = COMPANIES[companyId];
+                this.bga.gameui.addTooltip(`nar_shareCounter-${playerId}-${companyId}`, this.bga.gameui.format_string("Shares of ${colorLabel} company", {
+                    colorLabel: _(colorLabel),
+                }), "");
+                counters[companyId] = new ebg.counter();
+                counters[companyId].create(`nar_shareCount-${playerId}-${companyId}`, {
+                    value: handCounts[companyId],
+                });
+            }
+            this.counters.shares = {
+                ...this.counters.shares,
+                [playerId]: counters,
+            };
         });
         const playerId = this.bga.players.getCurrentPlayerId();
-        document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML("beforeend", `<div id="nar_money" class="nar_money">
+        const { money } = this.bga.players.getCurrentPlayer();
+        document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML("afterbegin", `<div id="nar_money" class="nar_money">
         <span id="nar_moneyCounter" class="nar_moneyCounter">
           $<span id="nar_moneyCount" class="nar_moneyCount"></span>
         </span>
       </div>`);
+        this.counters.money = new ebg.counter();
+        this.counters.money.create(`nar_moneyCount`, {
+            value: money,
+            playerCounter: "money",
+            playerId,
+        });
         this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="nar_gameArea" class="nar_gameArea">
         <div id="nar_playArea" class="nar_playArea">
           <div id="nar_railways" class="nar_railways"></div>

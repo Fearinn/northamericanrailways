@@ -59,7 +59,17 @@ class Shares
         $handCounts = [];
 
         foreach ($players as $playerId => $player) {
-            $handCounts[$playerId] = $this->manager->countItemsInLocation(["hand", $playerId]);
+            $handCounts[$playerId] = [];
+
+            foreach ($this->COMPANIES as $companyId => $COMPANY) {
+                $items = $this->manager->getItemsByFieldNames([
+                    "companyId" => $companyId,
+                    "location" => "hand",
+                    "locationArg" => $playerId
+                ]);
+
+                $handCounts[$playerId][$companyId] = count($items);
+            }
         }
 
         return $handCounts;
