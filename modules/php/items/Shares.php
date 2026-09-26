@@ -8,12 +8,13 @@ use Bga\GameFramework\Components\ItemManager\ItemFieldKind;
 
 use Bga\GameFramework\Components\ItemManager\ItemLocation;
 use Bga\GameFramework\Components\ItemManager\ItemManager;
+use Bga\GameFramework\Helpers\Collection;
 use Bga\Games\NorthAmericanRailways\Game;
 
 class Shares
 {
     protected readonly Game $game;
-    protected readonly ItemManager $manager;
+    public readonly ItemManager $manager;
     protected readonly array $COMPANIES;
 
     public function __construct(Game $game)
@@ -53,6 +54,17 @@ class Shares
         }
     }
 
+    public function getHandCount(int $playerId, int $companyId): int
+    {
+        $shares = $this->manager->getItemsByFieldNames([
+            "companyId" => $companyId,
+            "location" => "hand",
+            "locationArg" => $playerId
+        ]);
+
+        return $shares->count();
+    }
+
     public function getHandCounts(): array
     {
         $players = $this->game->loadPlayersBasicInfos();
@@ -62,17 +74,26 @@ class Shares
             $handCounts[$playerId] = [];
 
             foreach ($this->COMPANIES as $companyId => $COMPANY) {
-                $items = $this->manager->getItemsByFieldNames([
-                    "companyId" => $companyId,
-                    "location" => "hand",
-                    "locationArg" => $playerId
-                ]);
-
-                $handCounts[$playerId][$companyId] = count($items);
+                $handCounts[$playerId][$companyId] = $this->getHandCount($playerId, $companyId);
             }
         }
 
         return $handCounts;
+    }
+
+    public function getDirector(int $companyId): ?int {
+        $Trains = new Trains($this->game);
+        return $Trains->getDirector($companyId);
+    }
+
+    public function getChoosableShares(): Collection
+    {
+        $shares = $this->manager->getItemsByFieldNames([
+            "location" => "table",
+            "order" => 1
+        ]);
+
+        return $shares;
     }
 
     public function getDatas(int $currentPlayerId): array

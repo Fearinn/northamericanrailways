@@ -23,7 +23,7 @@ namespace Bga\Games\NorthAmericanRailways;
 use Bga\GameFramework\Components\Counters\CounterVisibility;
 use Bga\GameFramework\Components\Counters\PlayerCounter;
 use Bga\Games\NorthAmericanRailways\items\Items;
-use Bga\Games\NorthAmericanRailways\States\PlayerTurn;
+use Bga\Games\NorthAmericanRailways\States\sharesPhase\ChooseShare;
 
 class Game extends \Bga\GameFramework\Table
 {
@@ -118,7 +118,7 @@ class Game extends \Bga\GameFramework\Table
         }
 
         $this->activeNextPlayer();
-        return PlayerTurn::class;
+        return ChooseShare::class;
     }
 
     private function getPlayersData(): array

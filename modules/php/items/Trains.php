@@ -60,6 +60,22 @@ class Trains
             "publicTrains" => $publicTrains,
         ];
     }
+
+    public function getDirector(int $companyId): ?int
+    {
+        $trains = $this->manager->getItemsByFieldNames([
+            "location" => "hand",
+            "companyId" => $companyId
+        ], 1);
+
+        $train = $trains->first();
+
+        if (!$train) {
+            return null;
+        }
+
+        return $train->locationArg;
+    }
 }
 
 #[Item("train")]
