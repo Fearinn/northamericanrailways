@@ -13,23 +13,30 @@ use Bga\Games\NorthAmericanRailways\Game;
 class Trains
 {
     protected readonly Game $game;
-    protected readonly ItemManager $manager;
+    public static ?ItemManager $manager = null;
     protected readonly array $COMPANIES;
+
+    public static function init(Game $game): void
+    {
+        if (self::$manager === null) {
+            self::$manager = $game->bga->itemManagerFactory->createItemManager(
+                Train::class,
+                locations: [...ItemLocation::getDefaults(), new ItemLocation("railway")],
+            );
+        }
+    }
 
     public function __construct(Game $game)
     {
         $this->game = $game;
         $this->COMPANIES = $this->game->COMPANIES;
 
-        $this->manager = $this->game->bga->itemManagerFactory->createItemManager(
-            Train::class,
-            locations: [...ItemLocation::getDefaults(), new ItemLocation("railway")],
-        );
+        self::init($game);
     }
 
     public function initDb()
     {
-        $this->manager->initDb();
+        self::$manager->initDb();
     }
 
     public function setup()
@@ -49,12 +56,12 @@ class Trains
             ];
         }
 
-        $this->manager->createItems($shares);
+        self::$manager->createItems($shares);
     }
 
     public function getDatas(int $currentPlayerId): array
     {
-        $publicTrains = $this->manager->getItemsByFieldName("location", ["hand", "railway"]);
+        $publicTrains = self::$manager->getItemsByFieldName("location", ["hand", "railway"]);
 
         return [
             "publicTrains" => $publicTrains,
@@ -63,7 +70,7 @@ class Trains
 
     public function getDirector(int $companyId): ?int
     {
-        $trains = $this->manager->getItemsByFieldNames([
+        $trains = self::$manager->getItemsByFieldNames([
             "location" => "hand",
             "companyId" => $companyId
         ], 1);

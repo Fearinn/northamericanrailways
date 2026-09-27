@@ -114,6 +114,7 @@ export class Game {
       </div>`,
     );
 
+    this.bga.gameui.addTooltip("nar_money", _("money"), "");
     this.counters.money = new ebg.counter();
 
     this.counters.money.create(`nar_moneyCount`, {

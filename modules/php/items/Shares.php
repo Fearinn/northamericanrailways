@@ -14,23 +14,30 @@ use Bga\Games\NorthAmericanRailways\Game;
 class Shares
 {
     protected readonly Game $game;
-    public readonly ItemManager $manager;
+    public static ?ItemManager $manager = null;
     protected readonly array $COMPANIES;
+
+    public static function init(Game $game): void
+    {
+        if (self::$manager === null) {
+            self::$manager = $game->bga->itemManagerFactory->createItemManager(
+                Share::class,
+                locations: [...ItemLocation::getDefaults(), new ItemLocation("box")],
+            );
+        }
+    }
 
     public function __construct(Game $game)
     {
         $this->game = $game;
         $this->COMPANIES = $this->game->COMPANIES;
 
-        $this->manager = $this->game->bga->itemManagerFactory->createItemManager(
-            Share::class,
-            locations: [...ItemLocation::getDefaults(), new ItemLocation("box")],
-        );
+        self::init($game);
     }
 
     public function initDb()
     {
-        $this->manager->initDb();
+        self::$manager->initDb();
     }
 
     public function setup()
@@ -45,18 +52,18 @@ class Shares
             ];
         }
 
-        $this->manager->createItems($shares);
-        $this->manager->shuffle("deck");
-        $this->manager->pickItems(2, "deck", "box");
+        self::$manager->createItems($shares);
+        self::$manager->shuffle("deck");
+        self::$manager->pickItems(2, "deck", "box");
 
         for ($column = 1; $column <= 4; $column++) {
-            $this->manager->pickItems(7, "deck", ["table", $column]);
+            self::$manager->pickItems(7, "deck", ["table", $column]);
         }
     }
 
     public function getHandCount(int $playerId, int $companyId): int
     {
-        $shares = $this->manager->getItemsByFieldNames([
+        $shares = self::$manager->getItemsByFieldNames([
             "companyId" => $companyId,
             "location" => "hand",
             "locationArg" => $playerId
@@ -81,14 +88,15 @@ class Shares
         return $handCounts;
     }
 
-    public function getDirector(int $companyId): ?int {
+    public function getDirector(int $companyId): ?int
+    {
         $Trains = new Trains($this->game);
         return $Trains->getDirector($companyId);
     }
 
     public function getChoosableShares(): Collection
     {
-        $shares = $this->manager->getItemsByFieldNames([
+        $shares = self::$manager->getItemsByFieldNames([
             "location" => "table",
             "order" => 1
         ]);
@@ -98,7 +106,7 @@ class Shares
 
     public function getDatas(int $currentPlayerId): array
     {
-        $publicShares = $this->manager->getItemsByFieldName("location", ["table", "hand"]);
+        $publicShares = self::$manager->getItemsByFieldName("location", ["table", "hand"]);
         $handCounts = $this->getHandCounts();
 
         return [

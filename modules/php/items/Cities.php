@@ -13,9 +13,19 @@ use Bga\Games\NorthAmericanRailways\Game;
 class Cities
 {
     protected readonly Game $game;
-    protected readonly ItemManager $manager;
+    public static ?ItemManager $manager = null;
     protected readonly array $CITIES;
     protected readonly array $COMPANIES;
+
+    public static function init(Game $game): void
+    {
+        if (self::$manager === null) {
+            self::$manager = $game->bga->itemManagerFactory->createItemManager(
+                City::class,
+                locations: [...ItemLocation::getDefaults(), new ItemLocation("railway")],
+            );
+        }
+    }
 
     public function __construct(Game $game)
     {
@@ -23,15 +33,12 @@ class Cities
         $this->CITIES = $this->game->CITIES;
         $this->COMPANIES = $this->game->COMPANIES;
 
-        $this->manager = $this->game->bga->itemManagerFactory->createItemManager(
-            City::class,
-            locations: [...ItemLocation::getDefaults(), new ItemLocation("railway")],
-        );
+        self::init($game);
     }
 
     public function initDb()
     {
-        $this->manager->initDb();
+        self::$manager->initDb();
     }
 
     public function setup()
@@ -56,17 +63,17 @@ class Cities
             ];
         }
 
-        $this->manager->createItems($cities);
-        $this->manager->shuffle("deck");
+        self::$manager->createItems($cities);
+        self::$manager->shuffle("deck");
 
         for ($column = 1; $column <= 4; $column++) {
-            $this->manager->pickItems(9, "deck", ["table", $column]);
+            self::$manager->pickItems(9, "deck", ["table", $column]);
         }
     }
 
     public function getDatas(int $currentPlayerId): array
     {
-        $publicCities = $this->manager->getItemsByFieldName("location", ["table", "railway"]);
+        $publicCities = self::$manager->getItemsByFieldName("location", ["table", "railway"]);
 
         return [
             "publicCities" => $publicCities,
