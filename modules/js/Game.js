@@ -96,19 +96,26 @@ class Shares extends Cards {
             },
         });
         const stocks = {
-            table: {},
-        };
-        for (let column = 1; column <= 4; column++) {
-            document
-                .getElementById(`nar_shareTable`)
-                .insertAdjacentHTML("beforeend", `<div id="nar_shareTable-${column}"></div>`);
-            stocks.table[column] = new BgaCards.LineStock(manager, document.getElementById(`nar_shareTable-${column}`), {
-                autoPlace: ({ location, locationArg }) => {
-                    return location === "table" && locationArg === column;
+            table: new BgaCards.GridStock(manager, document.getElementById(`nar_shareTable`), {
+                minX: 1,
+                maxX: 4,
+                minY: 0,
+                maxY: 6,
+                selectableCardStyle: {
+                    outlineSize: 0,
                 },
-                direction: "column",
-            });
-        }
+                selectedCardStyle: {
+                    outlineSize: 3,
+                },
+                autoPlace: ({ location }) => {
+                    return location === "table";
+                },
+                mapCardToCoordinates: ({ locationArg: column, order }) => {
+                    return { x: column, y: order };
+                },
+                gap: "8px",
+            }),
+        };
         this.game.managers.shares = manager;
         this.game.stocks.shares = stocks;
     }
@@ -166,6 +173,41 @@ class Trains extends Cards {
         const { publicTrains } = gamedatas.trains;
         managers.trains.placeCards(publicTrains);
     }
+}
+
+class State {
+    constructor(game) {
+        this.game = game;
+        this.bga = this.game.bga;
+    }
+    onEnteringState(args, isCurrentPlayerActive) { }
+    onPlayerActivationChange(args, isCurrentPlayerActive) { }
+    onLeavingState(args, isCurrentPlayerActive) { }
+    restoreButtons(args) { }
+}
+
+class ChooseShare extends State {
+    constructor(game) {
+        super(game);
+    }
+    onEnteringState(args, isCurrentPlayerActive) {
+        if (!isCurrentPlayerActive) {
+            return;
+        }
+        const { choosableShares } = args;
+        const { table } = this.game.stocks.shares;
+        table.setSelectionMode("single", choosableShares);
+        table.onCardClick = ({ id }) => {
+            this.bga.actions.performAction("actChooseShare", { itemId: id });
+        };
+    }
+    onLeavingState(args, isCurrentPlayerActive) {
+        const { table } = this.game.stocks.shares;
+        table.setSelectionMode("none");
+    }
+    restoreButtons(args) { }
+}
+class Args {
 }
 
 class Game {
@@ -254,7 +296,9 @@ class Game {
       </div>`);
     }
     registerStates() {
-        const states = {};
+        const states = {
+            ChooseShare: new ChooseShare(this),
+        };
         for (const stateName in states) {
             this.bga.states.register(stateName, states[stateName]);
         }

@@ -20,9 +20,14 @@ class Shares
     public static function init(Game $game): void
     {
         if (self::$manager === null) {
+            Share::$COMPANIES = $game->COMPANIES;
             self::$manager = $game->bga->itemManagerFactory->createItemManager(
                 Share::class,
-                locations: [...ItemLocation::getDefaults(), new ItemLocation("box")],
+                locations: [
+                    ...ItemLocation::getDefaults(),
+                    new ItemLocation("box"),
+                    new ItemLocation("chosen")
+                ],
             );
         }
     }
@@ -31,6 +36,7 @@ class Shares
     {
         $this->game = $game;
         $this->COMPANIES = $this->game->COMPANIES;
+        Share::$COMPANIES = $this->COMPANIES;
 
         self::init($game);
     }
@@ -98,7 +104,7 @@ class Shares
     {
         $shares = self::$manager->getItemsByFieldNames([
             "location" => "table",
-            "order" => 1
+            "order" => 0,
         ]);
 
         return $shares;
@@ -119,6 +125,8 @@ class Shares
 #[Item("share")]
 class Share
 {
+    public static array $COMPANIES;
+
     #[ItemField(kind: ItemFieldKind::ID)]
     public int $id;
 
@@ -133,4 +141,10 @@ class Share
 
     #[ItemField]
     public int $companyId;
+
+    public function getColorLabel(): string
+    {
+        $COMPANY = self::$COMPANIES[$this->companyId];
+        return $COMPANY["colorLabel"];
+    }
 }

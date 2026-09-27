@@ -49,7 +49,7 @@ class Offer extends GameState
         int $activePlayerId,
         int $money,
     ): string {
-        $share = $this->Shares->manager->getItemsInLocation([
+        $share = Shares::$manager->getItemsInLocation([
             "chosen",
             $activePlayerId
         ])->first();
@@ -62,7 +62,7 @@ class Offer extends GameState
 
         $this->game->money->inc($activePlayerId, -$money);
         $this->game->capital[$share->companyId]->inc($money);
-        $this->Shares->manager->moveItem($share, ["hand", $activePlayerId]);
+        Shares::$manager->moveItem($share, ["hand", $activePlayerId]);
 
         $this->bga->notify->all(
             "buyShare",
@@ -70,7 +70,7 @@ class Offer extends GameState
             [
                 "playerId" => $activePlayerId,
                 "share" => $share,
-                "colorLabel" => $share->colorLabel,
+                "colorLabel" => $share->getColorLabel(),
             ]
         );
 

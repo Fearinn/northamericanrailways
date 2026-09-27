@@ -20,6 +20,7 @@ export interface Card {
   id: number;
   location: string;
   locationArg: number;
+  order: number;
 }
 
 export interface CardManagers {

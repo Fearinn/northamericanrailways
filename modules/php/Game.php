@@ -51,6 +51,30 @@ class Game extends \Bga\GameFramework\Table
         foreach ($this->COMPANIES as $companyId => $COMPANY) {
             $this->capital[$companyId] = $this->counterFactory->createTableCounter("capital_{$companyId}");
         }
+
+        $this->notify->addDecorator(function (string $message, array $args): array {
+            if (isset($args["playerId"])) {
+                $playerId = (int) $args["playerId"];
+                $args["player_name"] = $this->getPlayerNameById($playerId);
+                $args["player_id"] = $playerId;
+
+                if (!isset($args["preserve"])) {
+                    $args["preserve"] = [];
+                }
+
+                $args["preserve"][] = "playerId";
+            }
+
+            if (isset($args["playerId2"])) {
+                $playerId = (int) $args["playerId2"];
+                $args["player_name2"] = $this->getPlayerNameById($playerId);
+                $args["player_id2"] = $playerId;
+            }
+
+            return $args;
+        });
+
+        $this->bga->notify->alwaysMergePrivate();
     }
 
     public function getGameProgression()

@@ -16,7 +16,6 @@ use Bga\Games\NorthAmericanRailways\items\Shares;
 class ChooseShare extends GameState
 {
     protected readonly Shares $Shares;
-
     function __construct(
         protected Game $game,
     ) {
@@ -49,15 +48,19 @@ class ChooseShare extends GameState
         int $activePlayerId,
         #[IntParam(min: 1, max: 30)] int $itemId
     ): string {
-        $this->Shares->manager->moveItem($itemId, ["chosen", $activePlayerId]);
-        $share = $this->Shares->manager->getItemById($itemId);
+        $share = Shares::$manager->getItemById($itemId);
+        Shares::$manager->moveItem($share, ["chosen", $activePlayerId]);
+
+        /**  @var Share $share */
+        $share = Shares::$manager->getItemById($itemId);
 
         $this->bga->notify->all(
             "chooseShare",
-            clienttranslate('${player_name} chooses a Share'),
+            clienttranslate('${player_name} chooses a ${colorLabel} Share'),
             [
                 "playerId" => $activePlayerId,
                 "share" => $share,
+                "colorLabel" => $share->getColorLabel(),
             ]
         );
 
