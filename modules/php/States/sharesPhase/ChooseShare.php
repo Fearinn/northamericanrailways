@@ -48,8 +48,11 @@ class ChooseShare extends GameState
         int $activePlayerId,
         #[IntParam(min: 1, max: 30)] int $itemId
     ): string {
+        /**  @var Share $share */
         $share = Shares::$manager->getItemById($itemId);
-        Shares::$manager->moveItem($share, ["chosen", $activePlayerId]);
+        
+        $share->chosen = 1;
+        Shares::$manager->updateItem($share, "chosen");
 
         /**  @var Share $share */
         $share = Shares::$manager->getItemById($itemId);

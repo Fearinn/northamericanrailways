@@ -26,7 +26,6 @@ class Shares
                 locations: [
                     ...ItemLocation::getDefaults(),
                     new ItemLocation("box"),
-                    new ItemLocation("chosen")
                 ],
             );
         }
@@ -54,6 +53,7 @@ class Shares
             $shares[] = [
                 "location" => "deck",
                 "companyId" => $companyId,
+                "chosen" => 0,
                 "item_nbr" => 6,
             ];
         }
@@ -110,6 +110,12 @@ class Shares
         return $shares;
     }
 
+    public function getChosen(): Share
+    {
+        $share = self::$manager->getItemsByFieldName("chosen", 1)->first();
+        return $share;
+    }
+
     public function getDatas(int $currentPlayerId): array
     {
         $publicShares = self::$manager->getItemsByFieldName("location", ["table", "hand"]);
@@ -141,6 +147,9 @@ class Share
 
     #[ItemField]
     public int $companyId;
+
+    #[ItemField]
+    public int $chosen;
 
     public function getColorLabel(): string
     {

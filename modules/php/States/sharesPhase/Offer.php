@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Bga\Games\NorthAmericanRailways\States\sharesPhase;
 
-use Bga\GameFramework\Actions\Types\IntParam;
-use Bga\GameFramework\Helpers\Collection;
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
@@ -49,11 +47,7 @@ class Offer extends GameState
         int $activePlayerId,
         int $money,
     ): string {
-        $share = Shares::$manager->getItemsInLocation([
-            "chosen",
-            $activePlayerId
-        ])->first();
-
+        $share = $this->Shares->getChosen();
         $director = $this->Shares->getDirector($share->companyId);
 
         if ($director) {
