@@ -184,6 +184,28 @@ class State {
     onPlayerActivationChange(args, isCurrentPlayerActive) { }
     onLeavingState(args, isCurrentPlayerActive) { }
     restoreButtons(args) { }
+    addMoneyInput(args) {
+        const { maxOffer } = args;
+        this.bga.statusBar.addActionButton("−", () => {
+            const inputElement = document.getElementById("nar_moneyInput");
+            const currentInput = Number(inputElement.textContent.split("$")[1]);
+            if (currentInput === 1) {
+                return;
+            }
+            inputElement.textContent = `$${currentInput - 1}`;
+        }, { id: "nar_moneyInput-minus", color: "secondary" });
+        this.bga.statusBar.addActionButton("+", () => {
+            const inputElement = document.getElementById("nar_moneyInput");
+            const currentInput = Number(inputElement.textContent.split("$")[1]);
+            if (currentInput === maxOffer) {
+                return;
+            }
+            inputElement.textContent = `$${currentInput + 1}`;
+        }, { id: "nar_moneyInput-plus", color: "secondary" });
+        document
+            .getElementById("nar_moneyInput-minus")
+            .insertAdjacentHTML("afterend", `<span id="nar_moneyInput" class="nar_moneyInput action-button">$1</span>`);
+    }
 }
 
 class ChooseShare extends State {
@@ -195,6 +217,7 @@ class ChooseShare extends State {
             return;
         }
         const { choosableShares } = args;
+        this.restoreButtons(args);
         const { table } = this.game.stocks.shares;
         table.setSelectionMode("single", choosableShares);
         table.onCardClick = ({ id }) => {
@@ -205,7 +228,30 @@ class ChooseShare extends State {
         const { table } = this.game.stocks.shares;
         table.setSelectionMode("none");
     }
-    restoreButtons(args) { }
+}
+let Args$1 = class Args {
+};
+
+class Offer extends State {
+    constructor(game) {
+        super(game);
+    }
+    onEnteringState(args, isCurrentPlayerActive) {
+        if (!isCurrentPlayerActive) {
+            return;
+        }
+        this.restoreButtons(args);
+        this.addMoneyInput(args);
+        this.bga.statusBar.addActionButton(_("confirm"), () => {
+            const inputElement = document.getElementById("nar_moneyInput");
+            const money = Number(inputElement.textContent.split("$")[1]);
+            this.bga.actions.performAction("actOffer", { money });
+        });
+    }
+    onLeavingState(args, isCurrentPlayerActive) {
+        const { table } = this.game.stocks.shares;
+        table.setSelectionMode("none");
+    }
 }
 class Args {
 }
@@ -298,6 +344,7 @@ class Game {
     registerStates() {
         const states = {
             ChooseShare: new ChooseShare(this),
+            Offer: new Offer(this),
         };
         for (const stateName in states) {
             this.bga.states.register(stateName, states[stateName]);

@@ -25,4 +25,45 @@ export class State {
   ): void {}
 
   protected restoreButtons(args: Record<string, any>): void {}
+
+  protected addMoneyInput(args: Record<string, any>): void {
+    const { maxOffer } = args;
+
+    this.bga.statusBar.addActionButton(
+      "−",
+      () => {
+        const inputElement = document.getElementById("nar_moneyInput");
+        const currentInput = Number(inputElement.textContent.split("$")[1]);
+
+        if (currentInput === 1) {
+          return;
+        }
+
+        inputElement.textContent = `$${currentInput - 1}`;
+      },
+      { id: "nar_moneyInput-minus", color: "secondary" },
+    );
+
+    this.bga.statusBar.addActionButton(
+      "+",
+      () => {
+        const inputElement = document.getElementById("nar_moneyInput");
+        const currentInput = Number(inputElement.textContent.split("$")[1]);
+
+        if (currentInput === maxOffer) {
+          return;
+        }
+
+        inputElement.textContent = `$${currentInput + 1}`;
+      },
+      { id: "nar_moneyInput-plus", color: "secondary" },
+    );
+
+    document
+      .getElementById("nar_moneyInput-minus")
+      .insertAdjacentHTML(
+        "afterend",
+        `<span id="nar_moneyInput" class="nar_moneyInput action-button">$1</span>`,
+      );
+  }
 }

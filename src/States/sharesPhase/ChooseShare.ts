@@ -1,4 +1,4 @@
-import { ShareCard, Shares } from "../../cards/Shares/Shares";
+import { ShareCard } from "../../cards/Shares/Shares";
 import { Game } from "../../Game";
 import { State } from "../State";
 
@@ -13,6 +13,8 @@ export class ChooseShare extends State {
     }
 
     const { choosableShares } = args;
+    this.restoreButtons(args);
+
     const { table } = this.game.stocks.shares;
     table.setSelectionMode("single", choosableShares);
 
@@ -25,8 +27,6 @@ export class ChooseShare extends State {
     const { table } = this.game.stocks.shares;
     table.setSelectionMode("none");
   }
-
-  protected restoreButtons(args: Args): void {}
 }
 
 class Args {

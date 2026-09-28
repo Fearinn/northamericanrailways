@@ -6,6 +6,7 @@ import { Shares } from "./cards/Shares/Shares";
 import { Trains } from "./cards/Trains/Trains";
 import { BgaAnimations, BgaZoom } from "./libs";
 import { ChooseShare } from "./States/sharesPhase/ChooseShare";
+import { Offer } from "./States/sharesPhase/Offer";
 
 export class Game {
   public readonly bga: Bga<NAR_Player, NAR_Gamedatas>;
@@ -141,6 +142,7 @@ export class Game {
   private registerStates(): void {
     const states = {
       ChooseShare: new ChooseShare(this),
+      Offer: new Offer(this),
     };
 
     for (const stateName in states) {
