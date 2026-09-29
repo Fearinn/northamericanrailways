@@ -1,3 +1,4 @@
+import { ShareCard } from "../cards/Shares/Shares";
 import { Game } from "../Game";
 
 export class State {
@@ -65,5 +66,19 @@ export class State {
         "afterend",
         `<span id="nar_moneyInput" class="nar_moneyInput action-button">$1</span>`,
       );
+  }
+
+  public async notif_buyShare(args: {
+    playerId: number;
+    share: ShareCard;
+  }): Promise<void> {
+    const { playerId, share } = args;
+    const { table } = this.game.stocks.shares;
+
+    await table.removeCard(share, {
+      slideTo: document.getElementById(
+        `nar_shareCounter-${playerId}-${share.companyId}`,
+      ),
+    });
   }
 }

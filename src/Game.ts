@@ -7,6 +7,7 @@ import { Trains } from "./cards/Trains/Trains";
 import { BgaAnimations, BgaZoom } from "./libs";
 import { ChooseShare } from "./States/sharesPhase/ChooseShare";
 import { Offer } from "./States/sharesPhase/Offer";
+import { State } from "./States/State";
 
 export class Game {
   public readonly bga: Bga<NAR_Player, NAR_Gamedatas>;
@@ -51,7 +52,7 @@ export class Game {
 
   public setupNotifications() {
     this.bga.notifications.setupPromiseNotifications({
-      handlers: this.bga.states.getStateClasses(),
+      handlers: [new State(this), ...this.bga.states.getStateClasses()],
     });
   }
 

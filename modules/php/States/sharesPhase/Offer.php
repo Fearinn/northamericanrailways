@@ -8,8 +8,8 @@ use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
 use Bga\Games\NorthAmericanRailways\Game;
-use Bga\Games\NorthAmericanRailways\items\Share;
 use Bga\Games\NorthAmericanRailways\items\Shares;
+use Bga\Games\NorthAmericanRailways\States\sharesPhase\ShareNext;
 
 class Offer extends GameState
 {
@@ -56,9 +56,12 @@ class Offer extends GameState
 
         $this->game->money->inc($activePlayerId, -$money);
         $this->game->capital[$share->companyId]->inc($money);
-        Shares::$manager->moveItem($share, ["hand", $activePlayerId]);
 
-        $this->bga->notify->all(
+        Shares::$manager->moveItem($share, ["hand", $activePlayerId]);
+        $share->location = "hand";
+        $share->locationArg = $activePlayerId;
+
+        $this->game->bga->notify->all(
             "buyShare",
             clienttranslate('${player_name} buys a ${colorLabel} Share'),
             [
@@ -68,7 +71,7 @@ class Offer extends GameState
             ]
         );
 
-        return $this::class;
+        return ShareNext::class;
     }
 
     function zombie(int $playerId): string

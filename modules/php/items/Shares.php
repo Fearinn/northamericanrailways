@@ -67,6 +67,18 @@ class Shares
         }
     }
 
+
+    public function getDatas(int $currentPlayerId): array
+    {
+        $publicShares = self::$manager->getItemsByFieldName("location", ["table", "hand"]);
+        $handCounts = $this->getHandCounts();
+
+        return [
+            "publicShares" => $publicShares,
+            "handCounts" => $handCounts,
+        ];
+    }
+
     public function getHandCount(int $playerId, int $companyId): int
     {
         $shares = self::$manager->getItemsByFieldNames([
@@ -114,17 +126,6 @@ class Shares
     {
         $share = self::$manager->getItemsByFieldName("chosen", 1)->first();
         return $share;
-    }
-
-    public function getDatas(int $currentPlayerId): array
-    {
-        $publicShares = self::$manager->getItemsByFieldName("location", ["table", "hand"]);
-        $handCounts = $this->getHandCounts();
-
-        return [
-            "publicShares" => $publicShares,
-            "handCounts" => $handCounts,
-        ];
     }
 }
 

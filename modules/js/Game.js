@@ -206,6 +206,13 @@ class State {
             .getElementById("nar_moneyInput-minus")
             .insertAdjacentHTML("afterend", `<span id="nar_moneyInput" class="nar_moneyInput action-button">$1</span>`);
     }
+    async notif_buyShare(args) {
+        const { playerId, share } = args;
+        const { table } = this.game.stocks.shares;
+        await table.removeCard(share, {
+            slideTo: document.getElementById(`nar_shareCounter-${playerId}-${share.companyId}`),
+        });
+    }
 }
 
 class ChooseShare extends State {
@@ -286,7 +293,7 @@ class Game {
     }
     setupNotifications() {
         this.bga.notifications.setupPromiseNotifications({
-            handlers: this.bga.states.getStateClasses(),
+            handlers: [new State(this), ...this.bga.states.getStateClasses()],
         });
     }
     insertBaseHTML() {

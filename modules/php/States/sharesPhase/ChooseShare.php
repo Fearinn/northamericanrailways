@@ -50,12 +50,9 @@ class ChooseShare extends GameState
     ): string {
         /**  @var Share $share */
         $share = Shares::$manager->getItemById($itemId);
-        
         $share->chosen = 1;
+        
         Shares::$manager->updateItem($share, "chosen");
-
-        /**  @var Share $share */
-        $share = Shares::$manager->getItemById($itemId);
 
         $this->bga->notify->all(
             "chooseShare",
