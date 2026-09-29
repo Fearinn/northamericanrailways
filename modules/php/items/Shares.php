@@ -70,7 +70,7 @@ class Shares
 
     public function getDatas(int $currentPlayerId): array
     {
-        $publicShares = self::$manager->getItemsByFieldName("location", ["table", "hand"]);
+        $publicShares = self::$manager->getItemsByFieldName("location", ["table"]);
         $handCounts = $this->getHandCounts();
 
         return [

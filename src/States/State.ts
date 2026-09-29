@@ -1,3 +1,5 @@
+import { CardStock } from "../../bga-cards";
+import { Card } from "../cards/Cards";
 import { ShareCard } from "../cards/Shares/Shares";
 import { Game } from "../Game";
 
@@ -8,6 +10,46 @@ export class State {
   constructor(game: Game) {
     this.game = game;
     this.bga = this.game.bga;
+  }
+
+  private getAllStocks(): CardStock<Card>[] {
+    const stocks: CardStock<Card>[] = [];
+
+    const extractStocks = (value: unknown): void => {
+      if (!value || typeof value !== "object") {
+        return;
+      }
+
+      if ("setSelectionMode" in value && "unselectAll" in value) {
+        stocks.push(value as CardStock<Card>);
+        return;
+      }
+
+      Object.values(value).forEach(extractStocks);
+    };
+
+    extractStocks(this.game.stocks);
+    return stocks;
+  }
+
+  protected unselectAllOtherStocks(
+    exceptionStocks: CardStock<Card>[] = [],
+  ): void {
+    this.getAllStocks().forEach((stock) => {
+      if (!exceptionStocks.includes(stock)) {
+        stock.unselectAll(true);
+      }
+    });
+  }
+
+  protected disableAllSelections(
+    exceptionStocks: CardStock<Card>[] = [],
+  ): void {
+    this.getAllStocks().forEach((stock) => {
+      if (!exceptionStocks.includes(stock)) {
+        stock.setSelectionMode("none");
+      }
+    });
   }
 
   protected onEnteringState(
@@ -23,7 +65,9 @@ export class State {
   protected onLeavingState(
     args: Record<string, any>,
     isCurrentPlayerActive: boolean,
-  ): void {}
+  ): void {
+    this.disableAllSelections();
+  }
 
   protected restoreButtons(args: Record<string, any>): void {}
 
@@ -73,11 +117,12 @@ export class State {
     share: ShareCard;
   }): Promise<void> {
     const { playerId, share } = args;
-    const { table } = this.game.stocks.shares;
+    const { companyId } = share;
+    const { shares } = this.game.managers;
 
-    await table.removeCard(share, {
+    await shares.removeCard(share, {
       slideTo: document.getElementById(
-        `nar_shareCounter-${playerId}-${share.companyId}`,
+        `nar_shareCounter-${playerId}-${companyId}`,
       ),
     });
   }

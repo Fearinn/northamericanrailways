@@ -8,6 +8,8 @@ export class ChooseShare extends State {
   }
 
   protected onEnteringState(args: Args, isCurrentPlayerActive: boolean): void {
+    super.onEnteringState(args, isCurrentPlayerActive);
+
     if (!isCurrentPlayerActive) {
       return;
     }
@@ -16,16 +18,19 @@ export class ChooseShare extends State {
     this.restoreButtons(args);
 
     const { table } = this.game.stocks.shares;
-    table.setSelectionMode("single", choosableShares);
 
-    table.onCardClick = ({ id }) => {
-      this.bga.actions.performAction("actChooseShare", { itemId: id });
-    };
+    Object.values(table).forEach((stock) => {
+      stock.setSelectionMode("single", choosableShares);
+
+      stock.onCardClick = ({ id }) => {
+        this.unselectAllOtherStocks([stock]);
+        this.bga.actions.performAction("actChooseShare", { itemId: id });
+      };
+    });
   }
 
   protected onLeavingState(args: Args, isCurrentPlayerActive: boolean): void {
-    const { table } = this.game.stocks.shares;
-    table.setSelectionMode("none");
+    super.onLeavingState(args, isCurrentPlayerActive);
   }
 }
 

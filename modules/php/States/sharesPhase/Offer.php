@@ -58,8 +58,6 @@ class Offer extends GameState
         $this->game->capital[$share->companyId]->inc($money);
 
         Shares::$manager->moveItem($share, ["hand", $activePlayerId]);
-        $share->location = "hand";
-        $share->locationArg = $activePlayerId;
 
         $this->game->bga->notify->all(
             "buyShare",

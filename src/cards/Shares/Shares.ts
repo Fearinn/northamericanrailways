@@ -1,4 +1,4 @@
-import { GridStock, LineStock, Manager } from "../../../bga-cards";
+import { LineStock, Manager } from "../../../bga-cards";
 import { Game, NAR_Gamedatas } from "../../Game";
 import { BgaCards } from "../../libs";
 import { Card, Cards } from "../Cards";
@@ -35,31 +35,34 @@ export class Shares extends Cards {
       },
     });
 
-    const stocks: ShareStocks = {
-      table: new BgaCards.GridStock(
+    const stocks: ShareStocks = { table: {} };
+
+    for (let column = 1; column <= 4; column++) {
+      document
+        .getElementById(`nar_shareTable`)
+        .insertAdjacentHTML(
+          "beforeend",
+          `<div id="nar_shareTable-${column}"></div>`,
+        );
+
+      stocks.table[column] = new BgaCards.LineStock(
         manager,
-        document.getElementById(`nar_shareTable`),
+        document.getElementById(`nar_shareTable-${column}`),
         {
-          minX: 1,
-          maxX: 4,
-          minY: 0,
-          maxY: 6,
+          direction: "column",
           selectableCardStyle: {
             outlineSize: 0,
           },
           selectedCardStyle: {
             outlineSize: 3,
           },
-          autoPlace: ({ location }) => {
-            return location === "table";
+          autoPlace: ({ location, locationArg }) => {
+            return location === "table" && locationArg === column;
           },
-          mapCardToCoordinates: ({ locationArg: column, order }) => {
-            return { x: column, y: order };
-          },
-          gap: "8px",
+          sort: BgaCards.sort("order"),
         },
-      ),
-    };
+      );
+    }
 
     this.game.managers.shares = manager;
     this.game.stocks.shares = stocks;
@@ -81,7 +84,7 @@ export interface ShareCard extends Card {
 export interface ShareManager extends Manager<ShareCard> {}
 
 export interface ShareStocks {
-  table: GridStock<ShareCard>;
+  table: Record<number, LineStock<ShareCard>>;
 }
 
 export interface ShareDatas {

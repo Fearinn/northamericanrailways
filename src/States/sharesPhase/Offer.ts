@@ -7,6 +7,8 @@ export class Offer extends State {
   }
 
   protected onEnteringState(args: Args, isCurrentPlayerActive: boolean): void {
+    super.onEnteringState(args, isCurrentPlayerActive);
+
     if (!isCurrentPlayerActive) {
       return;
     }
@@ -22,8 +24,7 @@ export class Offer extends State {
   }
 
   protected onLeavingState(args: Args, isCurrentPlayerActive: boolean): void {
-    const { table } = this.game.stocks.shares;
-    table.setSelectionMode("none");
+    super.onLeavingState(args, isCurrentPlayerActive);
   }
 }
 

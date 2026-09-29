@@ -29,6 +29,13 @@
   --nar-shareWidth: var(--nar-cityWidth);
 }
 
+.nar_shareTable {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  width: calc(var(--nar-shareWidth) * 4 + 24px);
+}
+
 .nar_shareCounters {
   margin-top: 6px;
   display: flex;
