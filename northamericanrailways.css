@@ -29,6 +29,10 @@
   --nar-shareWidth: var(--nar-cityWidth);
 }
 
+.nar_share-chosen {
+  outline: var(--bga-cards_selected-card_outline-size) solid var(--bga-cards_selected-card_outline-color);
+}
+
 .nar_shareTable {
   display: flex;
   align-items: start;

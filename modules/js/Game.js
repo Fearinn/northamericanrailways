@@ -81,6 +81,13 @@ class Shares extends Cards {
             type: "nar_share",
             cardHeight: 100,
             cardWidth: 145.6,
+            selectableCardStyle: {
+                outlineSize: 0,
+            },
+            selectedCardStyle: {
+                outlineSize: 3,
+                outlineColor: "#8a2be2",
+            },
             isCardVisible: ({ companyId }) => {
                 return companyId !== undefined;
             },
@@ -102,12 +109,6 @@ class Shares extends Cards {
                 .insertAdjacentHTML("beforeend", `<div id="nar_shareTable-${column}"></div>`);
             stocks.table[column] = new BgaCards.LineStock(manager, document.getElementById(`nar_shareTable-${column}`), {
                 direction: "column",
-                selectableCardStyle: {
-                    outlineSize: 0,
-                },
-                selectedCardStyle: {
-                    outlineSize: 3,
-                },
                 autoPlace: ({ location, locationArg }) => {
                     return location === "table" && locationArg === column;
                 },
@@ -283,6 +284,10 @@ class Offer extends State {
         }
         this.restoreButtons(args);
         this.addMoneyInput(args);
+        const { chosenShare } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            .classList.add("nar_share-chosen");
         this.bga.statusBar.addActionButton(_("confirm"), () => {
             const inputElement = document.getElementById("nar_moneyInput");
             const money = Number(inputElement.textContent.split("$")[1]);
@@ -291,6 +296,10 @@ class Offer extends State {
     }
     onLeavingState(args, isCurrentPlayerActive) {
         super.onLeavingState(args, isCurrentPlayerActive);
+        const { chosenShare } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            ?.classList.remove("nar_share-chosen");
     }
 }
 class Args {

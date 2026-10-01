@@ -7,6 +7,7 @@ namespace Bga\Games\NorthAmericanRailways\States\sharesPhase;
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\NorthAmericanRailways\Game;
 use Bga\Games\NorthAmericanRailways\items\Shares;
 use Bga\Games\NorthAmericanRailways\States\sharesPhase\ShareNext;
@@ -32,11 +33,13 @@ class Offer extends GameState
     public function getArgs(int $activePlayerId): array
     {
         $maxOffer = $this->game->money->get($activePlayerId);
+        $chosenShare = $this->Shares->getChosen();
 
         return [
             "_private" => [
                 "active" => [
                     "maxOffer" => $maxOffer,
+                    "chosenShare" => $chosenShare,
                 ],
             ],
         ];
@@ -45,9 +48,17 @@ class Offer extends GameState
     #[PossibleAction]
     public function actOffer(
         int $activePlayerId,
+        array $args,
         int $money,
     ): string {
-        $share = $this->Shares->getChosen();
+        if (
+            $money > $this->game->money->get($activePlayerId)
+            || $money <= 0
+        ) {
+            throw new VisibleSystemException(ErrorMessage . "1");
+        }
+
+        $share = $args["_private"]["active"]["chosenShare"];
         $director = $this->Shares->getDirector($share->companyId);
 
         if ($director) {
@@ -72,8 +83,8 @@ class Offer extends GameState
         return ShareNext::class;
     }
 
-    function zombie(int $playerId): string
+    function zombie(int $playerId, array $args): string
     {
-        return $this->actOffer($playerId, 1);
+        return $this->actOffer($playerId, $args, 1);
     }
 }

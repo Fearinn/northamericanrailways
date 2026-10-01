@@ -25,6 +25,8 @@ use Bga\GameFramework\Components\Counters\PlayerCounter;
 use Bga\Games\NorthAmericanRailways\items\Items;
 use Bga\Games\NorthAmericanRailways\States\sharesPhase\ChooseShare;
 
+define("ErrorMessage", "Unexpected error. Please open a bug report: code ");
+
 class Game extends \Bga\GameFramework\Table
 {
     public readonly array $CITIES;

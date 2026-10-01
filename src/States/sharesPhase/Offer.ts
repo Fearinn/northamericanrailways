@@ -1,3 +1,4 @@
+import { ShareCard } from "../../cards/Shares/Shares";
 import { Game } from "../../Game";
 import { State } from "../State";
 
@@ -15,6 +16,11 @@ export class Offer extends State {
 
     this.restoreButtons(args);
     this.addMoneyInput(args);
+    const { chosenShare } = args;
+
+    document
+      .getElementById(`nar_share-${chosenShare.id}`)
+      .classList.add("nar_share-chosen");
 
     this.bga.statusBar.addActionButton(_("confirm"), () => {
       const inputElement = document.getElementById("nar_moneyInput");
@@ -25,9 +31,15 @@ export class Offer extends State {
 
   protected onLeavingState(args: Args, isCurrentPlayerActive: boolean): void {
     super.onLeavingState(args, isCurrentPlayerActive);
+    const { chosenShare } = args;
+
+    document
+      .getElementById(`nar_share-${chosenShare.id}`)
+      ?.classList.remove("nar_share-chosen");
   }
 }
 
 class Args {
   maxOffer: number;
+  chosenShare: ShareCard;
 }

@@ -14,6 +14,13 @@ export class Shares extends Cards {
       type: "nar_share",
       cardHeight: 100,
       cardWidth: 145.6,
+      selectableCardStyle: {
+        outlineSize: 0,
+      },
+      selectedCardStyle: {
+        outlineSize: 3,
+        outlineColor: "#8a2be2",
+      },
       isCardVisible: ({ companyId }) => {
         return companyId !== undefined;
       },
@@ -50,12 +57,6 @@ export class Shares extends Cards {
         document.getElementById(`nar_shareTable-${column}`),
         {
           direction: "column",
-          selectableCardStyle: {
-            outlineSize: 0,
-          },
-          selectedCardStyle: {
-            outlineSize: 3,
-          },
           autoPlace: ({ location, locationArg }) => {
             return location === "table" && locationArg === column;
           },
