@@ -60,7 +60,7 @@ export class Cities extends Cards {
 
     for (let companyId = 1; companyId <= 5; companyId++) {
       document
-        .getElementById(`nar_railways`)
+        .getElementById(`nar_company-${companyId}`)
         .insertAdjacentHTML(
           "beforeend",
           `<div id="nar_railway-${companyId}" class="nar_railway"></div>`,

@@ -51,7 +51,7 @@ class Cities extends Cards {
         }
         for (let companyId = 1; companyId <= 5; companyId++) {
             document
-                .getElementById(`nar_railways`)
+                .getElementById(`nar_company-${companyId}`)
                 .insertAdjacentHTML("beforeend", `<div id="nar_railway-${companyId}" class="nar_railway"></div>`);
             stocks.railways[companyId] = new BgaCards.LineStock(manager, document.getElementById(`nar_railway-${companyId}`), {
                 center: false,
@@ -154,10 +154,7 @@ class Trains extends Cards {
             railways: {},
         };
         for (let companyId = 1; companyId <= 5; companyId++) {
-            document
-                .getElementById(`nar_railway-${companyId}`)
-                .insertAdjacentHTML("afterbegin", `<div id="nar_railwayTrain-${companyId}" class="nar_railwayTrain"></div>`);
-            stocks.railways[companyId] = new BgaCards.CardStock(manager, document.getElementById(`nar_railwayTrain-${companyId}`), {
+            stocks.railways[companyId] = new BgaCards.CardStock(manager, document.getElementById(`nar_companyTrain-${companyId}`), {
                 autoPlace: ({ location, locationArg }) => {
                     return location === "railway" && locationArg === companyId;
                 },
@@ -339,7 +336,7 @@ class Game {
         });
     }
     insertBaseHTML() {
-        const { players, COMPANIES, shares } = this.gamedatas;
+        const { players, COMPANIES, shares, capital } = this.gamedatas;
         this.keysToNumbers(players).forEach((playerId) => {
             this.bga.playerPanels.getElement(playerId).insertAdjacentHTML("beforeend", `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel">
           <div id="nar_shareCounters-${playerId}" class="nar_shareCounters"></div>
@@ -382,13 +379,34 @@ class Game {
         });
         this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="nar_gameArea" class="nar_gameArea">
         <div id="nar_playArea" class="nar_playArea">
-          <div id="nar_railways" class="nar_railways"></div>
+          <div id="nar_companies" class="nar_companies"></div>
         </div>
         <div id="nar_sharedArea" class="nar_sharedArea">
           <div id="nar_shareTable" class="nar_shareTable"></div>
           <div id="nar_cityTable" class="nar_cityTable"></div>
         </div>
       </div>`);
+        this.counters.capital = {};
+        for (let companyId = 1; companyId <= 5; companyId++) {
+            document.getElementById("nar_companies").insertAdjacentHTML("beforeend", `<div id="nar_company-${companyId}" class="nar_company">
+          <div id="nar_companyTrain-${companyId}" class="nar_companyTrain"></div>
+          <div id="nar_capital-${companyId}" class="nar_money">
+            <span id="nar_capitalCounter-${companyId}" class="nar_moneyCounter">
+              $<span id="nar_capitalCount-${companyId}" class="nar_moneyCount"></span>
+            </span>
+          </div>
+        </div>`);
+            const { colorLabel } = COMPANIES[companyId];
+            this.bga.gameui.addTooltip(`nar_capital-${companyId}`, this.bga.gameui.format_string("${colorLabel} company's capital", {
+                colorLabel: _(colorLabel),
+            }), "");
+            const counter = new ebg.counter();
+            counter.create(`nar_capitalCount-${companyId}`, {
+                tableCounter: `capital_${companyId}`,
+                value: capital[companyId],
+            });
+            this.counters.capital[companyId] = counter;
+        }
     }
     registerStates() {
         const states = {

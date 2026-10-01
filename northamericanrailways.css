@@ -18,13 +18,6 @@
   width: calc(var(--nar-cityWidth) * 4 + 24px);
 }
 
-.nar_railways {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-}
-
 :root {
   --nar-shareWidth: var(--nar-cityWidth);
 }
@@ -147,4 +140,17 @@
 }
 .nar_moneyCount {
   font-size: 28px;
+}
+
+.nar_companies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.nar_company {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }

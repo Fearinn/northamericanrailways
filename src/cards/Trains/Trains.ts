@@ -40,16 +40,9 @@ export class Trains extends Cards {
     };
 
     for (let companyId = 1; companyId <= 5; companyId++) {
-      document
-        .getElementById(`nar_railway-${companyId}`)
-        .insertAdjacentHTML(
-          "afterbegin",
-          `<div id="nar_railwayTrain-${companyId}" class="nar_railwayTrain"></div>`,
-        );
-
       stocks.railways[companyId] = new BgaCards.CardStock(
         manager,
-        document.getElementById(`nar_railwayTrain-${companyId}`),
+        document.getElementById(`nar_companyTrain-${companyId}`),
         {
           autoPlace: ({ location, locationArg }) => {
             return location === "railway" && locationArg === companyId;

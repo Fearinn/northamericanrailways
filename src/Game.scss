@@ -54,3 +54,16 @@
     font-size: 28px;
   }
 }
+
+.nar_companies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.nar_company {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
