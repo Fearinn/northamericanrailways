@@ -211,27 +211,27 @@ class State {
         this.disableAllSelections();
     }
     restoreButtons(args) { }
-    addMoneyInput(args) {
+    addOfferInput(args) {
         const { maxOffer } = args;
         this.bga.statusBar.addActionButton("−", () => {
-            const inputElement = document.getElementById("nar_moneyInput");
+            const inputElement = document.getElementById("nar_offerInput");
             const currentInput = Number(inputElement.textContent.split("$")[1]);
             if (currentInput === 1) {
                 return;
             }
             inputElement.textContent = `$${currentInput - 1}`;
-        }, { id: "nar_moneyInput-minus", color: "secondary" });
+        }, { id: "nar_offerInput-minus", color: "secondary" });
         this.bga.statusBar.addActionButton("+", () => {
-            const inputElement = document.getElementById("nar_moneyInput");
+            const inputElement = document.getElementById("nar_offerInput");
             const currentInput = Number(inputElement.textContent.split("$")[1]);
             if (currentInput === maxOffer) {
                 return;
             }
             inputElement.textContent = `$${currentInput + 1}`;
-        }, { id: "nar_moneyInput-plus", color: "secondary" });
+        }, { id: "nar_offerInput-plus", color: "secondary" });
         document
-            .getElementById("nar_moneyInput-minus")
-            .insertAdjacentHTML("afterend", `<span id="nar_moneyInput" class="nar_moneyInput action-button">$1</span>`);
+            .getElementById("nar_offerInput-minus")
+            .insertAdjacentHTML("afterend", `<span id="nar_offerInput" class="nar_offerInput action-button">$1</span>`);
     }
     async notif_buyShare(args) {
         const { playerId, share } = args;
@@ -280,15 +280,15 @@ class Offer extends State {
             return;
         }
         this.restoreButtons(args);
-        this.addMoneyInput(args);
+        this.addOfferInput(args);
         const { chosenShare } = args;
         document
             .getElementById(`nar_share-${chosenShare.id}`)
             .classList.add("nar_share-chosen");
         this.bga.statusBar.addActionButton(_("confirm"), () => {
-            const inputElement = document.getElementById("nar_moneyInput");
-            const money = Number(inputElement.textContent.split("$")[1]);
-            this.bga.actions.performAction("actOffer", { money });
+            const inputElement = document.getElementById("nar_offerInput");
+            const offer = Number(inputElement.textContent.split("$")[1]);
+            this.bga.actions.performAction("actOffer", { offer });
         });
     }
     onLeavingState(args, isCurrentPlayerActive) {

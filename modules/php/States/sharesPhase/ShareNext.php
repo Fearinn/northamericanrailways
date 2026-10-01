@@ -22,8 +22,17 @@ class ShareNext extends \Bga\GameFramework\States\GameState
         );
     }
 
-    function onEnteringState(int $activePlayerId): string
+    public function getArgs(): array
     {
+        return [];
+    }
+
+    public function onEnteringState(): string
+    {
+        $this->bga->globals->set(gOffer, null);
+        $this->bga->globals->set(gOfferor, null);
+        $this->bga->globals->set(gOfferedCompanies, []);
+
         $this->game->activeNextPlayer();
         return ChooseShare::class;
     }

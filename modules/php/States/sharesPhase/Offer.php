@@ -36,10 +36,10 @@ class Offer extends GameState
         $chosenShare = $this->Shares->getChosen();
 
         return [
+            "chosenShare" => $chosenShare,
             "_private" => [
                 "active" => [
                     "maxOffer" => $maxOffer,
-                    "chosenShare" => $chosenShare,
                 ],
             ],
         ];
@@ -49,36 +49,27 @@ class Offer extends GameState
     public function actOffer(
         int $activePlayerId,
         array $args,
-        int $money,
+        int $offer,
     ): string {
-        if (
-            $money > $this->game->money->get($activePlayerId)
-            || $money <= 0
-        ) {
+        if ($offer > $this->game->money->get($activePlayerId) || $offer < 1) {
             throw new VisibleSystemException(ErrorMessage . "1");
         }
 
-        $share = $args["_private"]["active"]["chosenShare"];
+        $share = $args["chosenShare"];
         $director = $this->Shares->getDirector($share->companyId);
 
+        $offeredCompanies = $this->bga->globals->get(gOfferedCompanies);
+        $offeredCompanies[] = $share->companyId;
+        $this->bga->globals->get(gOfferedCompanies);
+
         if ($director) {
-            return $this::class;
+            $this->bga->globals->set(gOffer, $offer);
+            $this->bga->globals->set(gOfferor, $activePlayerId);
+            return RebuyShare::class;
         }
 
-        $this->game->money->inc($activePlayerId, -$money);
-        $this->game->capital[$share->companyId]->inc($money);
-
-        Shares::$manager->moveItem($share, ["hand", $activePlayerId]);
-
-        $this->game->bga->notify->all(
-            "buyShare",
-            clienttranslate('${player_name} buys a ${colorLabel} Share'),
-            [
-                "playerId" => $activePlayerId,
-                "share" => $share,
-                "colorLabel" => $share->getColorLabel(),
-            ]
-        );
+        $this->Shares->buy($activePlayerId, $share, $offer);
+        $this->game->capital[$share->companyId]->inc($offer);
 
         return ShareNext::class;
     }

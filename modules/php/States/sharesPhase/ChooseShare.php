@@ -50,17 +50,21 @@ class ChooseShare extends GameState
     ): string {
         /**  @var Share $share */
         $share = Shares::$manager->getItemById($itemId);
+
+        if ($this->Shares->getDirector($share->companyId) === $activePlayerId) {
+            $this->Shares->buy($activePlayerId, $share, 10);
+            $this->game->capital[$share->companyId]->inc(5);
+        }
+
         $share->chosen = 1;
-        
         Shares::$manager->updateItem($share, "chosen");
 
         $this->bga->notify->all(
             "chooseShare",
-            clienttranslate('${player_name} chooses a ${colorLabel} Share'),
+            "",
             [
                 "playerId" => $activePlayerId,
                 "share" => $share,
-                "colorLabel" => $share->getColorLabel(),
             ]
         );
 

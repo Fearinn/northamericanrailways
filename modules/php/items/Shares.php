@@ -67,7 +67,6 @@ class Shares
         }
     }
 
-
     public function getDatas(int $currentPlayerId): array
     {
         $publicShares = self::$manager->getItemsByFieldName("location", ["table"]);
@@ -106,12 +105,6 @@ class Shares
         return $handCounts;
     }
 
-    public function getDirector(int $companyId): ?int
-    {
-        $Trains = new Trains($this->game);
-        return $Trains->getDirector($companyId);
-    }
-
     public function getChoosableShares(): Collection
     {
         $shares = self::$manager->getItemsByFieldNames([
@@ -126,6 +119,51 @@ class Shares
     {
         $share = self::$manager->getItemsByFieldName("chosen", 1)->first();
         return $share;
+    }
+
+
+    public function getDirector(int $companyId): ?int
+    {
+        $Trains = new Trains($this->game);
+        return $Trains->getDirector($companyId);
+    }
+
+    public function updateDirector(int $playerId, int $companyId): int
+    {
+        $director = $this->getDirector($companyId);
+
+        if (
+            !$director || ($playerId !== $director &&
+                $this->getHandCount($playerId, $companyId) >= $this->getHandCount($director, $companyId))
+        ) {
+            $Trains = new Trains($this->game);
+            $Trains->updateDirector($playerId, $companyId);
+            return $playerId;
+        }
+
+        return $director;
+    }
+
+    public function buy(int $playerId, Share $share, int $offer): void
+    {
+        $this->game->money->inc($playerId, -$offer);
+        Shares::$manager->moveItem($share, ["hand", $playerId]);
+
+        $share->chosen = 0;
+        Shares::$manager->updateItem($share, "chosen");
+
+        $this->game->bga->notify->all(
+            "buyShare",
+            clienttranslate('${player_name} buys a ${colorLabel} Share for $${offer}'),
+            [
+                "playerId" => $playerId,
+                "share" => $share,
+                "offer" => $offer,
+                "colorLabel" => $share->getColorLabel(),
+            ]
+        );
+
+        $this->updateDirector($playerId, $share->companyId);
     }
 }
 

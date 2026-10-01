@@ -71,13 +71,13 @@ export class State {
 
   protected restoreButtons(args: Record<string, any>): void {}
 
-  protected addMoneyInput(args: Record<string, any>): void {
+  protected addOfferInput(args: Record<string, any>): void {
     const { maxOffer } = args;
 
     this.bga.statusBar.addActionButton(
       "−",
       () => {
-        const inputElement = document.getElementById("nar_moneyInput");
+        const inputElement = document.getElementById("nar_offerInput");
         const currentInput = Number(inputElement.textContent.split("$")[1]);
 
         if (currentInput === 1) {
@@ -86,13 +86,13 @@ export class State {
 
         inputElement.textContent = `$${currentInput - 1}`;
       },
-      { id: "nar_moneyInput-minus", color: "secondary" },
+      { id: "nar_offerInput-minus", color: "secondary" },
     );
 
     this.bga.statusBar.addActionButton(
       "+",
       () => {
-        const inputElement = document.getElementById("nar_moneyInput");
+        const inputElement = document.getElementById("nar_offerInput");
         const currentInput = Number(inputElement.textContent.split("$")[1]);
 
         if (currentInput === maxOffer) {
@@ -101,14 +101,14 @@ export class State {
 
         inputElement.textContent = `$${currentInput + 1}`;
       },
-      { id: "nar_moneyInput-plus", color: "secondary" },
+      { id: "nar_offerInput-plus", color: "secondary" },
     );
 
     document
-      .getElementById("nar_moneyInput-minus")
+      .getElementById("nar_offerInput-minus")
       .insertAdjacentHTML(
         "afterend",
-        `<span id="nar_moneyInput" class="nar_moneyInput action-button">$1</span>`,
+        `<span id="nar_offerInput" class="nar_offerInput action-button">$1</span>`,
       );
   }
 

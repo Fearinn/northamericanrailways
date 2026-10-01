@@ -15,7 +15,7 @@ export class Offer extends State {
     }
 
     this.restoreButtons(args);
-    this.addMoneyInput(args);
+    this.addOfferInput(args);
     const { chosenShare } = args;
 
     document
@@ -23,9 +23,9 @@ export class Offer extends State {
       .classList.add("nar_share-chosen");
 
     this.bga.statusBar.addActionButton(_("confirm"), () => {
-      const inputElement = document.getElementById("nar_moneyInput");
-      const money = Number(inputElement.textContent.split("$")[1]);
-      this.bga.actions.performAction("actOffer", { money });
+      const inputElement = document.getElementById("nar_offerInput");
+      const offer = Number(inputElement.textContent.split("$")[1]);
+      this.bga.actions.performAction("actOffer", { offer });
     });
   }
 

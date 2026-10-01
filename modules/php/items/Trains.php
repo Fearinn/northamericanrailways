@@ -2,6 +2,7 @@
 
 namespace Bga\Games\NorthAmericanRailways\items;
 
+use Bga\GameFramework\Bga;
 use Bga\GameFramework\Components\ItemManager\Item;
 use Bga\GameFramework\Components\ItemManager\ItemField;
 use Bga\GameFramework\Components\ItemManager\ItemFieldKind;
@@ -13,6 +14,8 @@ use Bga\Games\NorthAmericanRailways\Game;
 class Trains
 {
     protected readonly Game $game;
+    protected readonly Bga $bga;
+
     public static ?ItemManager $manager = null;
     protected readonly array $COMPANIES;
 
@@ -29,8 +32,8 @@ class Trains
     public function __construct(Game $game)
     {
         $this->game = $game;
+        $this->bga = $this->game->bga;
         $this->COMPANIES = $this->game->COMPANIES;
-
         self::init($game);
     }
 
@@ -82,6 +85,28 @@ class Trains
         }
 
         return $train->locationArg;
+    }
+
+    public function updateDirector(int $playerId, int $companyId): void
+    {
+        $director = $this->getDirector($companyId);
+
+        self::$manager->moveAllItemsInLocation(
+            ["hand", $director],
+            ["hand", $playerId],
+        );
+
+        $COMPANY = $this->COMPANIES[$companyId];
+        $colorLabel = $COMPANY["colorLabel"];
+
+        $this->bga->notify->all(
+            "updateDirector",
+            clienttranslate('${player_name} is the new ${colorLabel} Director'),
+            [
+                "playerId" => $playerId,
+                "colorLabel" => $colorLabel,
+            ]
+        );
     }
 }
 

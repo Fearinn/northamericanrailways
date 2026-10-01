@@ -26,6 +26,9 @@ use Bga\Games\NorthAmericanRailways\items\Items;
 use Bga\Games\NorthAmericanRailways\States\sharesPhase\ChooseShare;
 
 define("ErrorMessage", "Unexpected error. Please open a bug report: code ");
+define("gOffer", "gOffer");
+define("gOfferor", "gOfferor");
+define("gOfferedCompanies", "gOfferedCompanies");
 
 class Game extends \Bga\GameFramework\Table
 {
@@ -142,6 +145,8 @@ class Game extends \Bga\GameFramework\Table
         foreach ($this->COMPANIES as $companyId => $COMPANY) {
             $this->capital[$companyId]->initDb();
         }
+
+        $this->bga->globals->set(gOfferedCompanies, []);
 
         $this->activeNextPlayer();
         return ChooseShare::class;

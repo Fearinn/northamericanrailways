@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bga\Games\NorthAmericanRailways\States\sharesPhase;
+
+use Bga\GameFramework\StateType;
+use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\States\PossibleAction;
+use Bga\GameFramework\VisibleSystemException;
+use Bga\Games\NorthAmericanRailways\Game;
+use Bga\Games\NorthAmericanRailways\items\Share;
+use Bga\Games\NorthAmericanRailways\items\Shares;
+use Bga\Games\NorthAmericanRailways\States\sharesPhase\ShareNext;
+
+class RebuyShare extends GameState
+{
+    protected readonly Shares $Shares;
+
+    function __construct(
+        protected Game $game,
+    ) {
+        parent::__construct(
+            $game,
+            id: 4,
+            type: StateType::ACTIVE_PLAYER,
+            description: clienttranslate('${actplayer} may rebuy the Share for $${offer}'),
+            descriptionMyTurn: clienttranslate('${you} may rebuy the Share for $${offer}'),
+        );
+
+        $this->Shares = new Shares($this->game);
+    }
+
+    public function getArgs(int $activePlayerId): array
+    {
+        $chosenShare = $this->Shares->getChosen();
+        $offer = $this->bga->globals->get(gOffer);
+        $offeror = $this->bga->globals->get(gOfferor);
+
+        return [
+            "chosenShare" => $chosenShare,
+            "offer" => $offer,
+            "offeror" => $offeror,
+        ];
+    }
+
+    #[PossibleAction]
+    public function actRebuy(
+        int $activePlayerId,
+        array $args,
+    ): string {
+        $offer = (int) $args["offer"];
+        $offeror = (int) $args["offeror"];
+
+        if ($offer > $this->game->money->get($activePlayerId) || $offer < 1) {
+            throw new VisibleSystemException(ErrorMessage . "1");
+        }
+
+        /** @var Share $share */
+        $share = $args["chosenShare"];
+        $this->Shares->buy($activePlayerId, $share, $offer);
+
+        $capital = (int) ceil($offer / 2);
+        $this->game->capital[$share->companyId]->inc($capital);
+        $this->game->money->inc($offeror, $offer - $capital);
+
+        return ShareNext::class;
+    }
+
+    #[PossibleAction]
+    public function actSkip(int $activePlayerId, array $args): string
+    {
+        /** @var Share $share */
+        $share = $args["chosenShare"];
+        $offer = (int) $args["offer"];
+        $offeror = (int) $args["offeror"];
+
+        $this->bga->notify->all(
+            "message",
+            clienttranslate('${player_name} allows ${player_name2} to buy the Share'),
+            [
+                "playerId" => $activePlayerId,
+                "playerId2" => $offeror,
+            ]
+        );
+
+        $this->Shares->buy($activePlayerId, $share, $offer);
+        return ShareNext::class;
+    }
+
+    function zombie(int $playerId, array $args): string
+    {
+        return $this->actRebuy($playerId, $args);
+    }
+}
