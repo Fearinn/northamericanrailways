@@ -13,7 +13,7 @@ use Bga\Games\NorthAmericanRailways\items\Share;
 use Bga\Games\NorthAmericanRailways\items\Shares;
 use Bga\Games\NorthAmericanRailways\States\sharesPhase\ShareNext;
 
-class RebuyShare extends GameState
+class CoverOffer extends GameState
 {
     protected readonly Shares $Shares;
 
@@ -24,8 +24,8 @@ class RebuyShare extends GameState
             $game,
             id: 4,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} may rebuy the Share for $${offer}'),
-            descriptionMyTurn: clienttranslate('${you} may rebuy the Share for $${offer}'),
+            description: clienttranslate('${actplayer} may cover the $${offer} offer for the Share'),
+            descriptionMyTurn: clienttranslate('${you} may cover the $${offer} offer for the Share'),
         );
 
         $this->Shares = new Shares($this->game);
@@ -41,20 +41,23 @@ class RebuyShare extends GameState
             "chosenShare" => $chosenShare,
             "offer" => $offer,
             "offeror" => $offeror,
+            "canCoverOffer" => $offer <= $this->game->money->get($activePlayerId),
         ];
     }
 
     #[PossibleAction]
-    public function actRebuy(
+    public function actCoverOffer(
         int $activePlayerId,
         array $args,
     ): string {
+        $canCoverOffer = (bool) $args["canCoverOffer"];
+
+        if (!$canCoverOffer) {
+            throw new VisibleSystemException(ErrorMessage . "2");
+        }
+
         $offer = (int) $args["offer"];
         $offeror = (int) $args["offeror"];
-
-        if ($offer > $this->game->money->get($activePlayerId) || $offer < 1) {
-            throw new VisibleSystemException(ErrorMessage . "1");
-        }
 
         /** @var Share $share */
         $share = $args["chosenShare"];
@@ -84,12 +87,12 @@ class RebuyShare extends GameState
             ]
         );
 
-        $this->Shares->buy($activePlayerId, $share, $offer);
+        $this->Shares->buy($offeror, $share, $offer);
         return ShareNext::class;
     }
 
     function zombie(int $playerId, array $args): string
     {
-        return $this->actRebuy($playerId, $args);
+        return $this->actCoverOffer($playerId, $args);
     }
 }

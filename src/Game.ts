@@ -6,6 +6,7 @@ import { Shares } from "./cards/Shares/Shares";
 import { Trains } from "./cards/Trains/Trains";
 import { BgaAnimations, BgaZoom } from "./libs";
 import { ChooseShare } from "./States/sharesPhase/ChooseShare";
+import { CoverOffer } from "./States/sharesPhase/CoverOffer";
 import { Offer } from "./States/sharesPhase/Offer";
 import { State } from "./States/State";
 
@@ -180,6 +181,7 @@ export class Game {
     const states = {
       ChooseShare: new ChooseShare(this),
       Offer: new Offer(this),
+      CoverOffer: new CoverOffer(this),
     };
 
     for (const stateName in states) {

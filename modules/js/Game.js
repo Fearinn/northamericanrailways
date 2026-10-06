@@ -287,8 +287,42 @@ class ChooseShare extends State {
         super.onLeavingState(args, isCurrentPlayerActive);
     }
 }
-let Args$1 = class Args {
+let Args$2 = class Args {
 };
+
+class CoverOffer extends State {
+    constructor(game) {
+        super(game);
+    }
+    onEnteringState(args, isCurrentPlayerActive) {
+        super.onEnteringState(args, isCurrentPlayerActive);
+        if (!isCurrentPlayerActive) {
+            return;
+        }
+        this.restoreButtons(args);
+        const { chosenShare, canCoverOffer } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            .classList.add("nar_share-chosen");
+        if (canCoverOffer) {
+            this.bga.statusBar.addActionButton(_("cover"), () => {
+                this.bga.actions.performAction("actCoverOffer");
+            });
+        }
+        this.bga.statusBar.addActionButton(_("skip"), () => {
+            this.bga.actions.performAction("actSkip");
+        }, { color: "secondary" });
+    }
+    onLeavingState(args, isCurrentPlayerActive) {
+        super.onLeavingState(args, isCurrentPlayerActive);
+        const { chosenShare } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            ?.classList.remove("nar_share-chosen");
+    }
+}
+class Args {
+}
 
 class Offer extends State {
     constructor(game) {
@@ -319,8 +353,8 @@ class Offer extends State {
             ?.classList.remove("nar_share-chosen");
     }
 }
-class Args {
-}
+let Args$1 = class Args {
+};
 
 class Game {
     constructor(bga) {
@@ -433,6 +467,7 @@ class Game {
         const states = {
             ChooseShare: new ChooseShare(this),
             Offer: new Offer(this),
+            CoverOffer: new CoverOffer(this),
         };
         for (const stateName in states) {
             this.bga.states.register(stateName, states[stateName]);
