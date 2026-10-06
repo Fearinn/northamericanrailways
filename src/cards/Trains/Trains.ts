@@ -36,8 +36,26 @@ export class Trains extends Cards {
     });
 
     const stocks: TrainStocks = {
+      direction: {},
       railways: {},
     };
+
+    const { players } = this.game.gamedatas;
+
+    this.game.keysToNumbers(players).forEach((playerId) => {
+      stocks.direction[playerId] = new BgaCards.LineStock(
+        manager,
+        document.getElementById(`nar_directionTrains-${playerId}`),
+        {
+          center: false,
+          gap: "4px",
+          sort: BgaCards.sort("companyId"),
+          autoPlace: ({ location, locationArg }) => {
+            return location === "hand" && locationArg === playerId;
+          },
+        },
+      );
+    });
 
     for (let companyId = 1; companyId <= 5; companyId++) {
       stocks.railways[companyId] = new BgaCards.CardStock(
@@ -71,6 +89,7 @@ export interface TrainCard extends Card {
 export interface TrainManager extends Manager<TrainCard> {}
 
 export interface TrainStocks {
+  direction: Record<number, LineStock<TrainCard>>;
   railways: Record<number, CardStock<TrainCard>>;
 }
 

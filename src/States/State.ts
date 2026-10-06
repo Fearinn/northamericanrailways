@@ -1,6 +1,7 @@
 import { CardStock } from "../../bga-cards";
 import { Card } from "../cards/Cards";
 import { ShareCard } from "../cards/Shares/Shares";
+import { TrainCard } from "../cards/Trains/Trains";
 import { Game } from "../Game";
 
 export class State {
@@ -118,15 +119,28 @@ export class State {
   }): Promise<void> {
     const { managers, counters } = this.game;
     const { playerId, share } = args;
-    const { companyId } = share;
 
     await managers.shares.removeCard(share, {
       slideTo: document.getElementById(
-        `nar_shareCounter-${playerId}-${companyId}`,
+        `nar_shareCounter-${playerId}-${share.companyId}`,
       ),
     });
 
-    const counter = counters.shares[playerId][companyId];
+    const counter = counters.shares[playerId][share.companyId];
     counter.incValue(1);
+  }
+
+  public async notif_updateDirector(args: {
+    playerId: number;
+    train: TrainCard;
+  }): Promise<void> {
+    const { trains } = this.game.stocks;
+    const { playerId, train } = args;
+
+    await trains.direction[playerId].addCard(train, {
+      fromElement: document.getElementById(
+        `nar_companyTrain-${train.companyId}`,
+      ),
+    });
   }
 }

@@ -65,6 +65,7 @@ class Offer extends GameState
         if ($director) {
             $this->bga->globals->set(gOffer, $offer);
             $this->bga->globals->set(gOfferor, $activePlayerId);
+            $this->gamestate->changeActivePlayer($director);
             return RebuyShare::class;
         }
 

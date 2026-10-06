@@ -64,6 +64,7 @@ export class Game {
         "beforeend",
         `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel">
           <div id="nar_shareCounters-${playerId}" class="nar_shareCounters"></div>
+          <div id="nar_directionTrains-${playerId}" class="nar_directionTrains"></div>
         </div>`,
       );
 

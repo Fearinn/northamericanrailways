@@ -151,8 +151,20 @@ class Trains extends Cards {
             },
         });
         const stocks = {
+            direction: {},
             railways: {},
         };
+        const { players } = this.game.gamedatas;
+        this.game.keysToNumbers(players).forEach((playerId) => {
+            stocks.direction[playerId] = new BgaCards.LineStock(manager, document.getElementById(`nar_directionTrains-${playerId}`), {
+                center: false,
+                gap: "4px",
+                sort: BgaCards.sort("companyId"),
+                autoPlace: ({ location, locationArg }) => {
+                    return location === "hand" && locationArg === playerId;
+                },
+            });
+        });
         for (let companyId = 1; companyId <= 5; companyId++) {
             stocks.railways[companyId] = new BgaCards.CardStock(manager, document.getElementById(`nar_companyTrain-${companyId}`), {
                 autoPlace: ({ location, locationArg }) => {
@@ -236,12 +248,18 @@ class State {
     async notif_buyShare(args) {
         const { managers, counters } = this.game;
         const { playerId, share } = args;
-        const { companyId } = share;
         await managers.shares.removeCard(share, {
-            slideTo: document.getElementById(`nar_shareCounter-${playerId}-${companyId}`),
+            slideTo: document.getElementById(`nar_shareCounter-${playerId}-${share.companyId}`),
         });
-        const counter = counters.shares[playerId][companyId];
+        const counter = counters.shares[playerId][share.companyId];
         counter.incValue(1);
+    }
+    async notif_updateDirector(args) {
+        const { trains } = this.game.stocks;
+        const { playerId, train } = args;
+        await trains.direction[playerId].addCard(train, {
+            fromElement: document.getElementById(`nar_companyTrain-${train.companyId}`),
+        });
     }
 }
 
@@ -342,6 +360,7 @@ class Game {
         this.keysToNumbers(players).forEach((playerId) => {
             this.bga.playerPanels.getElement(playerId).insertAdjacentHTML("beforeend", `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel">
           <div id="nar_shareCounters-${playerId}" class="nar_shareCounters"></div>
+          <div id="nar_directionTrains-${playerId}" class="nar_directionTrains"></div>
         </div>`);
             const countersElement = document.getElementById(`nar_shareCounters-${playerId}`);
             const counters = {};

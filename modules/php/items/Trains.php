@@ -73,12 +73,11 @@ class Trains
 
     public function getDirector(int $companyId): ?int
     {
-        $trains = self::$manager->getItemsByFieldNames([
+        /** @var ?Train $train */
+        $train = self::$manager->getItemsByFieldNames([
             "location" => "hand",
             "companyId" => $companyId
-        ], 1);
-
-        $train = $trains->first();
+        ], 1)->first();
 
         if (!$train) {
             return null;
@@ -89,12 +88,13 @@ class Trains
 
     public function updateDirector(int $playerId, int $companyId): void
     {
-        $prevDirector = $this->getDirector($companyId);
+        /** @var Train $train */
+        $train = self::$manager->getItemsByFieldNames([
+            "location" => ["hand", "deck"],
+            "companyId" => $companyId
+        ], 1)->first();
 
-        self::$manager->moveAllItemsInLocation(
-            ["hand", $prevDirector],
-            ["hand", $playerId],
-        );
+        self::$manager->moveItem($train, ["hand", $playerId]);
 
         $COMPANY = $this->COMPANIES[$companyId];
         $colorLabel = $COMPANY["colorLabel"];
@@ -104,6 +104,7 @@ class Trains
             clienttranslate('${player_name} is the new ${colorLabel} Director'),
             [
                 "playerId" => $playerId,
+                "train" => $train,
                 "colorLabel" => $colorLabel,
             ]
         );
