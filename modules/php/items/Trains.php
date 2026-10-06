@@ -44,22 +44,22 @@ class Trains
 
     public function setup()
     {
-        $shares = [];
+        $trains = [];
 
         foreach ($this->COMPANIES as $companyId => $COMPANY) {
-            $shares[] = [
+            $trains[] = [
                 "location" => "railway",
                 "locationArg" => $companyId,
                 "companyId" => $companyId,
             ];
 
-            $shares[] = [
+            $trains[] = [
                 "location" => "deck",
                 "companyId" => $companyId,
             ];
         }
 
-        self::$manager->createItems($shares);
+        self::$manager->createItems($trains);
     }
 
     public function getDatas(int $currentPlayerId): array
@@ -89,10 +89,10 @@ class Trains
 
     public function updateDirector(int $playerId, int $companyId): void
     {
-        $director = $this->getDirector($companyId);
+        $prevDirector = $this->getDirector($companyId);
 
         self::$manager->moveAllItemsInLocation(
-            ["hand", $director],
+            ["hand", $prevDirector],
             ["hand", $playerId],
         );
 

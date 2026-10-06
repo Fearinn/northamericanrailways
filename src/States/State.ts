@@ -116,14 +116,17 @@ export class State {
     playerId: number;
     share: ShareCard;
   }): Promise<void> {
+    const { managers, counters } = this.game;
     const { playerId, share } = args;
     const { companyId } = share;
-    const { shares } = this.game.managers;
 
-    await shares.removeCard(share, {
+    await managers.shares.removeCard(share, {
       slideTo: document.getElementById(
         `nar_shareCounter-${playerId}-${companyId}`,
       ),
     });
+
+    const counter = counters.shares[playerId][companyId];
+    counter.incValue(1);
   }
 }

@@ -234,12 +234,14 @@ class State {
             .insertAdjacentHTML("afterend", `<span id="nar_offerInput" class="nar_offerInput action-button">$1</span>`);
     }
     async notif_buyShare(args) {
+        const { managers, counters } = this.game;
         const { playerId, share } = args;
         const { companyId } = share;
-        const { shares } = this.game.managers;
-        await shares.removeCard(share, {
+        await managers.shares.removeCard(share, {
             slideTo: document.getElementById(`nar_shareCounter-${playerId}-${companyId}`),
         });
+        const counter = counters.shares[playerId][companyId];
+        counter.incValue(1);
     }
 }
 
