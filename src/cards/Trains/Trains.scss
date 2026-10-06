@@ -1,6 +1,6 @@
 :root {
-  --trainHeight: 50px;
-  --trainWidth: 72.8px;
+  --trainHeight: 25px;
+  --trainWidth: 36.4px;
 }
 
 .nar_train {
@@ -11,14 +11,16 @@
 }
 
 .nar_directionTrains {
-  --trainHeight: 25px;
-  --trainWidth: 36.4px;
-
   width: calc((var(--trainWidth) + 4px) * 5);
 
   &:empty {
     display: none !important;
   }
+}
+
+.nar_companyTrain {
+  --trainHeight: 50px;
+  --trainWidth: 72.8px;
 
   .nar_train {
     --bga-cards_card-height: var(--trainHeight) !important;

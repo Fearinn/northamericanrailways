@@ -73,8 +73,8 @@
 }
 
 :root {
-  --trainHeight: 50px;
-  --trainWidth: 72.8px;
+  --trainHeight: 25px;
+  --trainWidth: 36.4px;
 }
 
 .nar_train .bga-cards_card-side {
@@ -83,14 +83,17 @@
 }
 
 .nar_directionTrains {
-  --trainHeight: 25px;
-  --trainWidth: 36.4px;
   width: calc((var(--trainWidth) + 4px) * 5);
 }
 .nar_directionTrains:empty {
   display: none !important;
 }
-.nar_directionTrains .nar_train {
+
+.nar_companyTrain {
+  --trainHeight: 50px;
+  --trainWidth: 72.8px;
+}
+.nar_companyTrain .nar_train {
   --bga-cards_card-height: var(--trainHeight) !important;
   --bga-cards_card-width: var(--trainWidth) !important;
   --bga-cards_card-effective-height: var(--trainHeight) !important;

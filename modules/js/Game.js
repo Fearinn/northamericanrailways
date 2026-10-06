@@ -134,8 +134,8 @@ class Trains extends Cards {
         const manager = new BgaCards.Manager({
             animationManager: this.game.managers.animations,
             type: "nar_train",
-            cardHeight: 50,
-            cardWidth: 72.8,
+            cardHeight: 25,
+            cardWidth: 36.4,
             isCardVisible: ({ companyId }) => {
                 return companyId !== undefined;
             },
