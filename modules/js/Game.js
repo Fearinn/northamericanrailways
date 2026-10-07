@@ -305,8 +305,14 @@ class ChooseShare extends State {
             };
         });
     }
-    onLeavingState(args, isCurrentPlayerActive) {
-        super.onLeavingState(args, isCurrentPlayerActive);
+    restoreButtons(args) {
+        super.restoreButtons(args);
+        this.bga.statusBar.addActionButton(_("skip"), () => {
+            this.bga.actions.performAction("actSkip");
+        }, {
+            color: "alert",
+            confirm: _("You will not be able to buy any Share this round"),
+        });
     }
 }
 let Args$2 = class Args {
@@ -326,6 +332,17 @@ class CoverOffer extends State {
         document
             .getElementById(`nar_share-${chosenShare.id}`)
             .classList.add("nar_share-chosen");
+    }
+    onLeavingState(args, isCurrentPlayerActive) {
+        super.onLeavingState(args, isCurrentPlayerActive);
+        const { chosenShare } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            ?.classList.remove("nar_share-chosen");
+    }
+    restoreButtons(args) {
+        super.restoreButtons(args);
+        const { canCoverOffer } = args;
         if (canCoverOffer) {
             this.bga.statusBar.addActionButton(_("cover"), () => {
                 this.bga.actions.performAction("actCoverOffer");
@@ -334,13 +351,6 @@ class CoverOffer extends State {
         this.bga.statusBar.addActionButton(_("skip"), () => {
             this.bga.actions.performAction("actSkip");
         }, { color: "secondary" });
-    }
-    onLeavingState(args, isCurrentPlayerActive) {
-        super.onLeavingState(args, isCurrentPlayerActive);
-        const { chosenShare } = args;
-        document
-            .getElementById(`nar_share-${chosenShare.id}`)
-            ?.classList.remove("nar_share-chosen");
     }
 }
 let Args$1 = class Args {

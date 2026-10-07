@@ -94,6 +94,22 @@ class ChooseShare extends GameState
         return Offer::class;
     }
 
+    #[PossibleAction]
+    public function actSkip(
+        int $activePlayerId,
+    ): string {
+        $this->bga->notify->all(
+            "message",
+            clienttranslate('${player_name} skips buying a Share'),
+            [
+                "playerId" => $activePlayerId
+            ]
+        );
+
+        $this->game->togglePhase($activePlayerId, "shares", true);
+        return ShareNext::class;
+    }
+
     function zombie(int $playerId, array $args): string
     {
         /** @var Collection<Share> $choosableShares */

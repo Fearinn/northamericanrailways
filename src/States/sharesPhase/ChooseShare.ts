@@ -29,8 +29,19 @@ export class ChooseShare extends State {
     });
   }
 
-  protected onLeavingState(args: Args, isCurrentPlayerActive: boolean): void {
-    super.onLeavingState(args, isCurrentPlayerActive);
+  protected restoreButtons(args: Args): void {
+    super.restoreButtons(args);
+
+    this.bga.statusBar.addActionButton(
+      _("skip"),
+      () => {
+        this.bga.actions.performAction("actSkip");
+      },
+      {
+        color: "alert",
+        confirm: _("You will not be able to buy any Share this round"),
+      },
+    );
   }
 }
 

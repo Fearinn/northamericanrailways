@@ -20,6 +20,21 @@ export class CoverOffer extends State {
     document
       .getElementById(`nar_share-${chosenShare.id}`)
       .classList.add("nar_share-chosen");
+  }
+
+  protected onLeavingState(args: Args, isCurrentPlayerActive: boolean): void {
+    super.onLeavingState(args, isCurrentPlayerActive);
+    const { chosenShare } = args;
+
+    document
+      .getElementById(`nar_share-${chosenShare.id}`)
+      ?.classList.remove("nar_share-chosen");
+  }
+
+  protected restoreButtons(args: Args): void {
+    super.restoreButtons(args);
+
+    const { canCoverOffer } = args;
 
     if (canCoverOffer) {
       this.bga.statusBar.addActionButton(_("cover"), () => {
@@ -34,15 +49,6 @@ export class CoverOffer extends State {
       },
       { color: "secondary" },
     );
-  }
-
-  protected onLeavingState(args: Args, isCurrentPlayerActive: boolean): void {
-    super.onLeavingState(args, isCurrentPlayerActive);
-    const { chosenShare } = args;
-
-    document
-      .getElementById(`nar_share-${chosenShare.id}`)
-      ?.classList.remove("nar_share-chosen");
   }
 }
 
