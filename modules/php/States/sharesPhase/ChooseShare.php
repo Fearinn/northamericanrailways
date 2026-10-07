@@ -46,10 +46,10 @@ class ChooseShare extends GameState
     #[PossibleAction]
     public function actChooseShare(
         int $activePlayerId,
-        #[IntParam(min: 1, max: 30)] int $itemId
+        #[IntParam(min: 1, max: 30)] int $shareId
     ): string {
         /**  @var Share $share */
-        $share = Shares::$manager->getItemById($itemId);
+        $share = Shares::$manager->getItemById($shareId);
 
         if ($this->Shares->getDirector($share->companyId) === $activePlayerId) {
             $this->Shares->buy($activePlayerId, $share, 10);
