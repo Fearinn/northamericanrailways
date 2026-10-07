@@ -26,6 +26,7 @@ use Bga\Games\NorthAmericanRailways\items\Items;
 use Bga\Games\NorthAmericanRailways\States\sharesPhase\ChooseShare;
 
 define("ErrorMessage", "Unexpected error. Please open a bug report: code ");
+define("gLeader", "gLeader");
 define("gOffer", "gOffer");
 define("gOfferor", "gOfferor");
 define("gOfferedCompanies", "gOfferedCompanies");
@@ -114,7 +115,7 @@ class Game extends \Bga\GameFramework\Table
     protected function setupNewGame($players, $options = [])
     {
         $gameinfos = $this->getGameinfos();
-        $defaultColors = $gameinfos['player_colors'];
+        $defaultColors = $gameinfos["player_colors"];
 
         $query_values = [];
 
@@ -146,16 +147,37 @@ class Game extends \Bga\GameFramework\Table
             $this->capital[$companyId]->initDb();
         }
 
-        $this->bga->globals->set(gOfferedCompanies, []);
+        $playerId = $this->activeNextPlayer();
 
-        $this->activeNextPlayer();
+        $this->bga->globals->set(gOfferedCompanies, []);
+        $this->bga->globals->set(gLeader, $playerId);
+
         return ChooseShare::class;
     }
 
     private function getPlayersData(): array
     {
-        $sql = "SELECT `player_id` AS `id`, `player_score` AS `score` FROM `player`";
+        $sql = "SELECT `player_id` `id`, `player_score` `score`, `sharesPhase` FROM `player`";
         return $this->getCollectionFromDb($sql);
+    }
+
+    /**
+     * @param 'shares'|'cities' $phase
+     */
+    public function togglePhase(int $playerId, string $phase, bool $finished): void
+    {
+        $finished = $finished ? 1 : 0;
+        $sql = "UPDATE `player` SET `{$phase}Phase`={$finished} WHERE `player_id`={$playerId}";
+        $this->DbQuery($sql);
+    }
+
+    /**
+     * @param 'shares'|'cities' $phase
+     */
+    public function hasFinishedPhase(int $playerId, string $phase): bool
+    {
+        $sql = "SELECT `{$phase}Phase` FROM `player` WHERE `player_id`={$playerId}";
+        return !!$this->getUniqueValueFromDB($sql);
     }
 
     public function debug_goToState(int $state = 3)

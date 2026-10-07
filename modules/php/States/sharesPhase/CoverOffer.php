@@ -88,6 +88,8 @@ class CoverOffer extends GameState
         );
 
         $this->Shares->buy($offeror, $share, $offer);
+        $this->game->togglePhase($offeror, "shares", true);
+
         return ShareNext::class;
     }
 

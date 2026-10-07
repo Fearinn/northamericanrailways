@@ -16,15 +16,10 @@ class ShareNext extends \Bga\GameFramework\States\GameState
     ) {
         parent::__construct(
             $game,
-            id: 10,
+            id: 5,
             type: StateType::GAME,
             updateGameProgression: true,
         );
-    }
-
-    public function getArgs(): array
-    {
-        return [];
     }
 
     public function onEnteringState(): string
@@ -32,6 +27,15 @@ class ShareNext extends \Bga\GameFramework\States\GameState
         $this->bga->globals->set(gOffer, null);
         $this->bga->globals->set(gOfferor, null);
         $this->bga->globals->set(gOfferedCompanies, []);
+        $players = $this->game->loadPlayersBasicInfos();
+
+        $allEnded = array_all($players, function ($player, $playerId) {
+            return $this->game->hasFinishedPhase($playerId, "shares");
+        });
+
+        if ($allEnded) {
+            return ShareEnd::class;
+        }
 
         $this->game->activeNextPlayer();
         return ChooseShare::class;

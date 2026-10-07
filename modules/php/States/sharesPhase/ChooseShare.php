@@ -54,19 +54,11 @@ class ChooseShare extends GameState
         if ($this->Shares->getDirector($share->companyId) === $activePlayerId) {
             $this->Shares->buy($activePlayerId, $share, 10);
             $this->game->capital[$share->companyId]->inc(5);
+            $this->game->togglePhase($activePlayerId, "shares", true);
         }
 
         $share->chosen = 1;
         Shares::$manager->updateItem($share, "chosen");
-
-        $this->bga->notify->all(
-            "chooseShare",
-            "",
-            [
-                "playerId" => $activePlayerId,
-                "share" => $share,
-            ]
-        );
 
         return Offer::class;
     }

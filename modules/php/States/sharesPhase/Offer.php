@@ -71,6 +71,7 @@ class Offer extends GameState
 
         $this->Shares->buy($activePlayerId, $share, $offer);
         $this->game->capital[$share->companyId]->inc($offer);
+        $this->game->togglePhase($activePlayerId, "shares", true);
 
         return ShareNext::class;
     }
