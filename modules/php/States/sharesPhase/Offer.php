@@ -78,6 +78,10 @@ class Offer extends GameState
 
     function zombie(int $playerId, array $args): string
     {
-        return $this->actOffer($playerId, $args, 1);
+        $maxOffer = (int) $args["_private"]["active"]["maxOffer"];
+        $maxRandomOffer = (int) ceil($maxOffer / 2);
+        
+        $offer = bga_rand(1, $maxRandomOffer);
+        return $this->actOffer($playerId, $args, $offer);
     }
 }

@@ -321,8 +321,8 @@ class CoverOffer extends State {
             ?.classList.remove("nar_share-chosen");
     }
 }
-class Args {
-}
+let Args$1 = class Args {
+};
 
 class Offer extends State {
     constructor(game) {
@@ -353,8 +353,8 @@ class Offer extends State {
             ?.classList.remove("nar_share-chosen");
     }
 }
-let Args$1 = class Args {
-};
+class Args {
+}
 
 class Game {
     constructor(bga) {

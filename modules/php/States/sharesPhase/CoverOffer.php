@@ -95,6 +95,7 @@ class CoverOffer extends GameState
 
     function zombie(int $playerId, array $args): string
     {
-        return $this->actCoverOffer($playerId, $args);
+        return bga_rand(0, 1) ?
+            $this->actCoverOffer($playerId, $args) : $this->actSkip($playerId, $args);
     }
 }

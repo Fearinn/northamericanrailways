@@ -67,8 +67,8 @@ class ChooseShare extends GameState
     {
         /** @var Collection<Share> $choosableShares */
         $choosableShares = $args["_private"]["active"]["choosableShares"];
-        $itemId = $this->getRandomZombieChoice($choosableShares->keys());
+        $shareId = (int) $this->getRandomZombieChoice($choosableShares->keys());
 
-        return $this->actChooseShare($playerId, $itemId);
+        return $this->actChooseShare($playerId, $shareId);
     }
 }
