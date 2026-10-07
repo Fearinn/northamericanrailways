@@ -47,6 +47,8 @@ class ChooseShare extends GameState
 
     public function onEnteringState(int $activePlayerId, array $args)
     {
+        $this->game->undoSavepoint();
+
         if ($args["_no_notify"]) {
             $this->game->togglePhase($activePlayerId, "shares", true);
 

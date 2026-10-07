@@ -22,6 +22,14 @@
   padding: 4px 16px;
 }
 
+.nar_undoActions {
+  position: relative;
+  top: 2px;
+  right: 2px;
+  float: right;
+  display: inline-flex;
+}
+
 .nar_playerPanel {
   padding: 4px 2px 0 2px;
   display: flex;

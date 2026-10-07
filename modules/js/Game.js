@@ -221,8 +221,11 @@ class State {
     onPlayerActivationChange(args, isCurrentPlayerActive) { }
     onLeavingState(args, isCurrentPlayerActive) {
         this.disableAllSelections();
+        document.getElementById("nar_undoActions").innerHTML = "";
     }
-    restoreButtons(args) { }
+    restoreButtons(args) {
+        this.bga.statusBar.removeActionButtons();
+    }
     addOfferInput(args) {
         const { maxOffer } = args;
         this.bga.statusBar.addActionButton("−", () => {
@@ -259,6 +262,25 @@ class State {
         const { playerId, train } = args;
         await trains.direction[playerId].addCard(train, {
             fromElement: document.getElementById(`nar_companyTrain-${train.companyId}`),
+        });
+    }
+}
+class Undo extends State {
+    constructor(game) {
+        super(game);
+    }
+    restoreButtons(args) {
+        super.restoreButtons(args);
+        const undoActionsElement = document.getElementById("nar_undoActions");
+        undoActionsElement.innerHTML = "";
+        this.bga.statusBar.addActionButton(`<i class="fa6 fa6-backward-fast"></i>`, () => {
+            this.bga.states.restoreServerGameState();
+            this.bga.actions.performAction("actUndo");
+        }, {
+            id: "nar_undoButton",
+            tooltip: _("restart turn"),
+            color: "alert",
+            destination: undoActionsElement,
         });
     }
 }
@@ -324,7 +346,7 @@ class CoverOffer extends State {
 let Args$1 = class Args {
 };
 
-class Offer extends State {
+class Offer extends Undo {
     constructor(game) {
         super(game);
     }
@@ -391,8 +413,13 @@ class Game {
     }
     insertBaseHTML() {
         const { players, COMPANIES, shares, capital } = this.gamedatas;
+        document.getElementById("gotonexttable_wrap").insertAdjacentHTML("afterend", 
+        /* html */
+        `<div id="nar_undoActions" class="nar_undoActions"></div>`);
         this.keysToNumbers(players).forEach((playerId) => {
-            this.bga.playerPanels.getElement(playerId).insertAdjacentHTML("beforeend", `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel">
+            this.bga.playerPanels.getElement(playerId).insertAdjacentHTML("beforeend", 
+            /* html */
+            `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel">
           <div id="nar_shareCounters-${playerId}" class="nar_shareCounters"></div>
           <div id="nar_directionTrains-${playerId}" class="nar_directionTrains"></div>
         </div>`);
@@ -400,7 +427,9 @@ class Game {
             const counters = {};
             const handCounts = shares.handCounts[playerId];
             for (let companyId = 1; companyId <= 5; companyId++) {
-                countersElement.insertAdjacentHTML("beforeend", `<div id="nar_shareCounter-${playerId}-${companyId}" class="nar_shareCounter">
+                countersElement.insertAdjacentHTML("beforeend", 
+                /* html */
+                `<div id="nar_shareCounter-${playerId}-${companyId}" class="nar_shareCounter">
               <i data-company="${companyId}"></i>
               <span id="nar_shareCount-${playerId}-${companyId}"></span>
           </div>`);
@@ -420,7 +449,9 @@ class Game {
         });
         const playerId = this.bga.players.getCurrentPlayerId();
         const { money } = this.bga.players.getCurrentPlayer();
-        document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML("afterbegin", `<div id="nar_money" class="nar_money">
+        document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML("afterbegin", 
+        /* html */
+        `<div id="nar_money" class="nar_money">
         <span id="nar_moneyCounter" class="nar_moneyCounter">
           $<span id="nar_moneyCount" class="nar_moneyCount"></span>
         </span>
@@ -432,7 +463,9 @@ class Game {
             playerCounter: "money",
             playerId,
         });
-        this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="nar_gameArea" class="nar_gameArea">
+        this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", 
+        /* html */
+        `<div id="nar_gameArea" class="nar_gameArea">
         <div id="nar_playArea" class="nar_playArea">
           <div id="nar_companies" class="nar_companies"></div>
         </div>
@@ -443,7 +476,9 @@ class Game {
       </div>`);
         this.counters.capital = {};
         for (let companyId = 1; companyId <= 5; companyId++) {
-            document.getElementById("nar_companies").insertAdjacentHTML("beforeend", `<div id="nar_company-${companyId}" class="nar_company">
+            document.getElementById("nar_companies").insertAdjacentHTML("beforeend", 
+            /* html */
+            `<div id="nar_company-${companyId}" class="nar_company">
           <div id="nar_companyTrain-${companyId}" class="nar_companyTrain"></div>
           <div id="nar_capital-${companyId}" class="nar_money">
             <span id="nar_capitalCounter-${companyId}" class="nar_moneyCounter">

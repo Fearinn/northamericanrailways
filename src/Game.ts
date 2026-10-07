@@ -60,9 +60,16 @@ export class Game {
   private insertBaseHTML() {
     const { players, COMPANIES, shares, capital } = this.gamedatas;
 
+    document.getElementById("gotonexttable_wrap").insertAdjacentHTML(
+      "afterend",
+      /* html */
+      `<div id="nar_undoActions" class="nar_undoActions"></div>`,
+    );
+
     this.keysToNumbers(players).forEach((playerId) => {
       this.bga.playerPanels.getElement(playerId).insertAdjacentHTML(
         "beforeend",
+        /* html */
         `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel">
           <div id="nar_shareCounters-${playerId}" class="nar_shareCounters"></div>
           <div id="nar_directionTrains-${playerId}" class="nar_directionTrains"></div>
@@ -79,6 +86,7 @@ export class Game {
       for (let companyId = 1; companyId <= 5; companyId++) {
         countersElement.insertAdjacentHTML(
           "beforeend",
+          /* html */
           `<div id="nar_shareCounter-${playerId}-${companyId}" class="nar_shareCounter">
               <i data-company="${companyId}"></i>
               <span id="nar_shareCount-${playerId}-${companyId}"></span>
@@ -112,6 +120,7 @@ export class Game {
 
     document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML(
       "afterbegin",
+      /* html */
       `<div id="nar_money" class="nar_money">
         <span id="nar_moneyCounter" class="nar_moneyCounter">
           $<span id="nar_moneyCount" class="nar_moneyCount"></span>
@@ -130,6 +139,7 @@ export class Game {
 
     this.bga.gameArea.getElement().insertAdjacentHTML(
       "beforeend",
+      /* html */
       `<div id="nar_gameArea" class="nar_gameArea">
         <div id="nar_playArea" class="nar_playArea">
           <div id="nar_companies" class="nar_companies"></div>
@@ -146,6 +156,7 @@ export class Game {
     for (let companyId = 1; companyId <= 5; companyId++) {
       document.getElementById("nar_companies").insertAdjacentHTML(
         "beforeend",
+        /* html */
         `<div id="nar_company-${companyId}" class="nar_company">
           <div id="nar_companyTrain-${companyId}" class="nar_companyTrain"></div>
           <div id="nar_capital-${companyId}" class="nar_money">

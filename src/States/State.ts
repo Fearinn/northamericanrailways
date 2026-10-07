@@ -68,9 +68,12 @@ export class State {
     isCurrentPlayerActive: boolean,
   ): void {
     this.disableAllSelections();
+    document.getElementById("nar_undoActions").innerHTML = "";
   }
 
-  protected restoreButtons(args: Record<string, any>): void {}
+  protected restoreButtons(args: Record<string, any>): void {
+    this.bga.statusBar.removeActionButtons();
+  }
 
   protected addOfferInput(args: Record<string, any>): void {
     const { maxOffer } = args;
@@ -142,5 +145,32 @@ export class State {
         `nar_companyTrain-${train.companyId}`,
       ),
     });
+  }
+}
+
+export class Undo extends State {
+  constructor(game: Game) {
+    super(game);
+  }
+
+  protected restoreButtons(args: Record<string, any>): void {
+    super.restoreButtons(args);
+
+    const undoActionsElement = document.getElementById("nar_undoActions");
+    undoActionsElement.innerHTML = "";
+
+    this.bga.statusBar.addActionButton(
+      `<i class="fa6 fa6-backward-fast"></i>`,
+      () => {
+        this.bga.states.restoreServerGameState();
+        this.bga.actions.performAction("actUndo");
+      },
+      {
+        id: "nar_undoButton",
+        tooltip: _("restart turn"),
+        color: "alert",
+        destination: undoActionsElement,
+      },
+    );
   }
 }

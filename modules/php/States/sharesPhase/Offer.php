@@ -77,7 +77,14 @@ class Offer extends GameState
         return ShareNext::class;
     }
 
-    function zombie(int $playerId, array $args): string
+    #[PossibleAction]
+    public function actUndo(): string
+    {
+        $this->game->undoRestorePoint();
+        return ChooseShare::class;
+    }
+
+    public function zombie(int $playerId, array $args): string
     {
         $maxOffer = (int) $args["_private"]["active"]["maxOffer"];
         $maxRandomOffer = (int) ceil($maxOffer / 2);
