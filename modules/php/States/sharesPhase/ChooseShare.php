@@ -30,17 +30,46 @@ class ChooseShare extends GameState
         $this->Shares = new Shares($this->game);
     }
 
-    public function getArgs(): array
+    public function getArgs(int $activePlayerId): array
     {
         $choosableShares = $this->Shares->getChoosableShares();
+        $hasFinishedPhase = $this->game->hasFinishedPhase($activePlayerId, "shares");
+        $noMoney = $this->game->money->get($activePlayerId) === 0;
+        $_no_notify = $noMoney || $hasFinishedPhase || $choosableShares->isEmpty();
 
         return [
-            "_private" => [
-                "active" => [
-                    "choosableShares" => $choosableShares,
-                ],
-            ],
+            "choosableShares" => $choosableShares,
+            "hasFinishedPhase" => $hasFinishedPhase,
+            "noMoney" => $noMoney,
+            "_no_notify" => $_no_notify,
         ];
+    }
+
+    public function onEnteringState(int $activePlayerId, array $args)
+    {
+        if ($args["_no_notify"]) {
+            $this->game->togglePhase($activePlayerId, "shares", true);
+
+            if ($args["noMoney"]) {
+                $this->game->money->inc($activePlayerId, 2);
+                return ShareNext::class;
+            }
+
+            /** @var Collection<Share> $choosableShares */
+            $choosableShares = $args["choosableShares"];
+
+            if ($choosableShares->isEmpty()) {
+                $this->bga->notify->all(
+                    "message",
+                    clienttranslate('${player_name} failed to buy a Share'),
+                    [
+                        "playerId" => $activePlayerId
+                    ]
+                );
+            }
+
+            return ShareNext::class;
+        }
     }
 
     #[PossibleAction]
@@ -66,7 +95,7 @@ class ChooseShare extends GameState
     function zombie(int $playerId, array $args): string
     {
         /** @var Collection<Share> $choosableShares */
-        $choosableShares = $args["_private"]["active"]["choosableShares"];
+        $choosableShares = $args["choosableShares"];
         $shareId = (int) $this->getRandomZombieChoice($choosableShares->keys());
 
         return $this->actChooseShare($playerId, $shareId);

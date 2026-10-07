@@ -2,6 +2,7 @@
 
 namespace Bga\Games\NorthAmericanRailways\items;
 
+use Bga\GameFramework\Bga;
 use Bga\GameFramework\Components\ItemManager\Item;
 use Bga\GameFramework\Components\ItemManager\ItemField;
 use Bga\GameFramework\Components\ItemManager\ItemFieldKind;
@@ -14,6 +15,8 @@ use Bga\Games\NorthAmericanRailways\Game;
 class Shares
 {
     protected readonly Game $game;
+    protected readonly Bga $bga;
+
     public static ?ItemManager $manager = null;
     protected readonly array $COMPANIES;
 
@@ -34,6 +37,8 @@ class Shares
     public function __construct(Game $game)
     {
         $this->game = $game;
+        $this->bga = $this->game->bga;
+
         $this->COMPANIES = $this->game->COMPANIES;
         Share::$COMPANIES = $this->COMPANIES;
 
@@ -107,10 +112,17 @@ class Shares
 
     public function getChoosableShares(): Collection
     {
+        /** @var Collection<Share> $shares */
         $shares = self::$manager->getItemsByFieldNames([
             "location" => "table",
             "order" => 0,
         ]);
+
+        $offeredCompanies = $this->bga->globals->get(gOfferedCompanies);
+
+        $shares = $shares->filter(function ($share) use ($offeredCompanies) {
+            return !in_array($share->companyId, $offeredCompanies);
+        });
 
         return $shares;
     }

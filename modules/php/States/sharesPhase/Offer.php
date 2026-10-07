@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\NorthAmericanRailways\States\sharesPhase;
 
+use Bga\GameFramework\Actions\Types\IntParam;
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
@@ -49,9 +50,9 @@ class Offer extends GameState
     public function actOffer(
         int $activePlayerId,
         array $args,
-        int $offer,
+        #[IntParam(min: 1)] int $offer,
     ): string {
-        if ($offer > $this->game->money->get($activePlayerId) || $offer < 1) {
+        if ($offer > $this->game->money->get($activePlayerId)) {
             throw new VisibleSystemException(ErrorMessage . "1");
         }
 
@@ -60,7 +61,7 @@ class Offer extends GameState
 
         $offeredCompanies = $this->bga->globals->get(gOfferedCompanies);
         $offeredCompanies[] = $share->companyId;
-        $this->bga->globals->get(gOfferedCompanies);
+        $this->bga->globals->set(gOfferedCompanies, array_unique($offeredCompanies));
 
         if ($director) {
             $this->bga->globals->set(gOffer, $offer);
@@ -80,7 +81,7 @@ class Offer extends GameState
     {
         $maxOffer = (int) $args["_private"]["active"]["maxOffer"];
         $maxRandomOffer = (int) ceil($maxOffer / 2);
-        
+
         $offer = bga_rand(1, $maxRandomOffer);
         return $this->actOffer($playerId, $args, $offer);
     }

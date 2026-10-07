@@ -59,6 +59,15 @@ class CoverOffer extends GameState
         $offer = (int) $args["offer"];
         $offeror = (int) $args["offeror"];
 
+        $this->bga->notify->all(
+            "message",
+            clienttranslate('${player_name} covers the offer of ${player_name2}'),
+            [
+                "playerId" => $activePlayerId,
+                "playerId2" => $offeror,
+            ]
+        );
+
         /** @var Share $share */
         $share = $args["chosenShare"];
         $this->Shares->buy($activePlayerId, $share, $offer);
@@ -67,7 +76,11 @@ class CoverOffer extends GameState
         $this->game->capital[$share->companyId]->inc($capital);
         $this->game->money->inc($offeror, $offer - $capital);
 
-        return ShareNext::class;
+        $this->bga->globals->set(gOffer, null);
+        $this->bga->globals->set(gOfferor, null);
+
+        $this->gamestate->changeActivePlayer($offeror);
+        return ChooseShare::class;
     }
 
     #[PossibleAction]

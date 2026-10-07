@@ -3,506 +3,436 @@ const BgaCards = await globalThis.importEsmLib("bga-cards", "1.x");
 const BgaZoom = await globalThis.importEsmLib("bga-zoom", "1.x");
 
 class Cards {
-  constructor(game) {
-    this.game = game;
-    this.bga = this.game.bga;
-    this.COMPANIES = this.game.gamedatas.COMPANIES;
-  }
+    constructor(game) {
+        this.game = game;
+        this.bga = this.game.bga;
+        this.COMPANIES = this.game.gamedatas.COMPANIES;
+    }
 }
 
 class Cities extends Cards {
-  constructor(game) {
-    super(game);
-    const { cities } = this.game.gamedatas;
-    this.CITIES = cities.CITIES;
-  }
-  build() {
-    const manager = new BgaCards.Manager({
-      animationManager: this.game.managers.animations,
-      type: "nar_city",
-      cardHeight: 100,
-      cardWidth: 145.6,
-      isCardVisible: ({ cityId }) => {
-        return cityId !== undefined;
-      },
-      setupDiv: (card, element) => {
-        element.classList.add("nar_card");
-      },
-      setupFrontDiv: ({ cityId }, element) => {
-        element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${cityId}.jpg`)})`;
-        const { label } = this.CITIES[cityId];
-        this.bga.gameui.addTooltip(element.id, _(label), "");
-      },
-    });
-    const stocks = {
-      railways: {},
-      table: {},
-    };
-    for (let column = 1; column <= 4; column++) {
-      document
-        .getElementById(`nar_cityTable`)
-        .insertAdjacentHTML(
-          "beforeend",
-          `<div id="nar_cityTable-${column}"></div>`,
-        );
-      stocks.table[column] = new BgaCards.LineStock(
-        manager,
-        document.getElementById(`nar_cityTable-${column}`),
-        {
-          autoPlace: ({ location, locationArg }) => {
-            return location === "table" && locationArg === column;
-          },
-          direction: "column",
-        },
-      );
+    constructor(game) {
+        super(game);
+        const { cities } = this.game.gamedatas;
+        this.CITIES = cities.CITIES;
     }
-    for (let companyId = 1; companyId <= 5; companyId++) {
-      document
-        .getElementById(`nar_company-${companyId}`)
-        .insertAdjacentHTML(
-          "beforeend",
-          `<div id="nar_railway-${companyId}" class="nar_railway"></div>`,
-        );
-      stocks.railways[companyId] = new BgaCards.LineStock(
-        manager,
-        document.getElementById(`nar_railway-${companyId}`),
-        {
-          center: false,
-          autoPlace: ({ location, locationArg }) => {
-            return location === "railway" && locationArg === companyId;
-          },
-        },
-      );
+    build() {
+        const manager = new BgaCards.Manager({
+            animationManager: this.game.managers.animations,
+            type: "nar_city",
+            cardHeight: 100,
+            cardWidth: 145.6,
+            isCardVisible: ({ cityId }) => {
+                return cityId !== undefined;
+            },
+            setupDiv: (card, element) => {
+                element.classList.add("nar_card");
+            },
+            setupFrontDiv: ({ cityId }, element) => {
+                element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${cityId}.jpg`)})`;
+                const { label } = this.CITIES[cityId];
+                this.bga.gameui.addTooltip(element.id, _(label), "");
+            },
+        });
+        const stocks = {
+            railways: {},
+            table: {},
+        };
+        for (let column = 1; column <= 4; column++) {
+            document
+                .getElementById(`nar_cityTable`)
+                .insertAdjacentHTML("beforeend", `<div id="nar_cityTable-${column}"></div>`);
+            stocks.table[column] = new BgaCards.LineStock(manager, document.getElementById(`nar_cityTable-${column}`), {
+                autoPlace: ({ location, locationArg }) => {
+                    return location === "table" && locationArg === column;
+                },
+                direction: "column",
+            });
+        }
+        for (let companyId = 1; companyId <= 5; companyId++) {
+            document
+                .getElementById(`nar_company-${companyId}`)
+                .insertAdjacentHTML("beforeend", `<div id="nar_railway-${companyId}" class="nar_railway"></div>`);
+            stocks.railways[companyId] = new BgaCards.LineStock(manager, document.getElementById(`nar_railway-${companyId}`), {
+                center: false,
+                autoPlace: ({ location, locationArg }) => {
+                    return location === "railway" && locationArg === companyId;
+                },
+            });
+        }
+        this.game.managers.cities = manager;
+        this.game.stocks.cities = stocks;
     }
-    this.game.managers.cities = manager;
-    this.game.stocks.cities = stocks;
-  }
-  setup() {
-    this.build();
-    const { gamedatas, managers } = this.game;
-    const { publicCities } = gamedatas.cities;
-    managers.cities.placeCards(publicCities);
-  }
+    setup() {
+        this.build();
+        const { gamedatas, managers } = this.game;
+        const { publicCities } = gamedatas.cities;
+        managers.cities.placeCards(publicCities);
+    }
 }
 
 class Shares extends Cards {
-  constructor(game) {
-    super(game);
-  }
-  build() {
-    const manager = new BgaCards.Manager({
-      animationManager: this.game.managers.animations,
-      type: "nar_share",
-      cardHeight: 100,
-      cardWidth: 145.6,
-      selectableCardStyle: {
-        outlineSize: 0,
-      },
-      selectedCardStyle: {
-        outlineSize: 3,
-        outlineColor: "#8a2be2",
-      },
-      isCardVisible: ({ companyId }) => {
-        return companyId !== undefined;
-      },
-      setupDiv: (card, element) => {
-        element.classList.add("nar_card");
-      },
-      setupFrontDiv: ({ companyId }, element) => {
-        element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`shares/share_${companyId}.jpg`)})`;
-        const { colorLabel } = this.COMPANIES[companyId];
-        this.bga.gameui.addTooltip(
-          element.id,
-          this.bga.gameui.format_string("${colorLabel} company's share", {
-            colorLabel: _(colorLabel),
-          }),
-          "",
-        );
-      },
-    });
-    const stocks = { table: {} };
-    for (let column = 1; column <= 4; column++) {
-      document
-        .getElementById(`nar_shareTable`)
-        .insertAdjacentHTML(
-          "beforeend",
-          `<div id="nar_shareTable-${column}"></div>`,
-        );
-      stocks.table[column] = new BgaCards.LineStock(
-        manager,
-        document.getElementById(`nar_shareTable-${column}`),
-        {
-          direction: "column",
-          autoPlace: ({ location, locationArg }) => {
-            return location === "table" && locationArg === column;
-          },
-          sort: BgaCards.sort("order"),
-        },
-      );
+    constructor(game) {
+        super(game);
     }
-    this.game.managers.shares = manager;
-    this.game.stocks.shares = stocks;
-  }
-  setup() {
-    this.build();
-    const { gamedatas, managers } = this.game;
-    const { publicShares } = gamedatas.shares;
-    managers.shares.placeCards(publicShares);
-  }
+    build() {
+        const manager = new BgaCards.Manager({
+            animationManager: this.game.managers.animations,
+            type: "nar_share",
+            cardHeight: 100,
+            cardWidth: 145.6,
+            selectableCardStyle: {
+                outlineSize: 0,
+            },
+            selectedCardStyle: {
+                outlineSize: 3,
+                outlineColor: "#8a2be2",
+            },
+            isCardVisible: ({ companyId }) => {
+                return companyId !== undefined;
+            },
+            setupDiv: (card, element) => {
+                element.classList.add("nar_card");
+            },
+            setupFrontDiv: ({ companyId }, element) => {
+                element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`shares/share_${companyId}.jpg`)})`;
+                const { colorLabel } = this.COMPANIES[companyId];
+                this.bga.gameui.addTooltip(element.id, this.bga.gameui.format_string("${colorLabel} company's share", {
+                    colorLabel: _(colorLabel),
+                }), "");
+            },
+        });
+        const stocks = { table: {} };
+        for (let column = 1; column <= 4; column++) {
+            document
+                .getElementById(`nar_shareTable`)
+                .insertAdjacentHTML("beforeend", `<div id="nar_shareTable-${column}"></div>`);
+            stocks.table[column] = new BgaCards.LineStock(manager, document.getElementById(`nar_shareTable-${column}`), {
+                direction: "column",
+                autoPlace: ({ location, locationArg }) => {
+                    return location === "table" && locationArg === column;
+                },
+                sort: BgaCards.sort("order"),
+            });
+        }
+        this.game.managers.shares = manager;
+        this.game.stocks.shares = stocks;
+    }
+    setup() {
+        this.build();
+        const { gamedatas, managers } = this.game;
+        const { publicShares } = gamedatas.shares;
+        managers.shares.placeCards(publicShares);
+    }
 }
 
 class Trains extends Cards {
-  constructor(game) {
-    super(game);
-  }
-  build() {
-    const manager = new BgaCards.Manager({
-      animationManager: this.game.managers.animations,
-      type: "nar_train",
-      cardHeight: 25,
-      cardWidth: 36.4,
-      isCardVisible: ({ companyId }) => {
-        return companyId !== undefined;
-      },
-      setupDiv: (card, element) => {
-        element.classList.add("nar_card");
-      },
-      setupFrontDiv: ({ companyId }, element) => {
-        element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`trains/train_${companyId}.png`)})`;
-        const { colorLabel } = this.COMPANIES[companyId];
-        this.bga.gameui.addTooltip(
-          element.id,
-          this.bga.gameui.format_string("${colorLabel} company's marker", {
-            colorLabel: _(colorLabel),
-          }),
-          "",
-        );
-      },
-    });
-    const stocks = {
-      direction: {},
-      railways: {},
-    };
-    const { players } = this.game.gamedatas;
-    this.game.keysToNumbers(players).forEach((playerId) => {
-      stocks.direction[playerId] = new BgaCards.LineStock(
-        manager,
-        document.getElementById(`nar_directionTrains-${playerId}`),
-        {
-          center: false,
-          gap: "4px",
-          sort: BgaCards.sort("companyId"),
-          autoPlace: ({ location, locationArg }) => {
-            return location === "hand" && locationArg === playerId;
-          },
-        },
-      );
-    });
-    for (let companyId = 1; companyId <= 5; companyId++) {
-      stocks.railways[companyId] = new BgaCards.CardStock(
-        manager,
-        document.getElementById(`nar_companyTrain-${companyId}`),
-        {
-          autoPlace: ({ location, locationArg }) => {
-            return location === "railway" && locationArg === companyId;
-          },
-        },
-      );
+    constructor(game) {
+        super(game);
     }
-    this.game.managers.trains = manager;
-    this.game.stocks.trains = stocks;
-  }
-  setup() {
-    this.build();
-    const { managers, gamedatas } = this.game;
-    const { publicTrains } = gamedatas.trains;
-    managers.trains.placeCards(publicTrains);
-  }
+    build() {
+        const manager = new BgaCards.Manager({
+            animationManager: this.game.managers.animations,
+            type: "nar_train",
+            cardHeight: 25,
+            cardWidth: 36.4,
+            isCardVisible: ({ companyId }) => {
+                return companyId !== undefined;
+            },
+            setupDiv: (card, element) => {
+                element.classList.add("nar_card");
+            },
+            setupFrontDiv: ({ companyId }, element) => {
+                element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`trains/train_${companyId}.png`)})`;
+                const { colorLabel } = this.COMPANIES[companyId];
+                this.bga.gameui.addTooltip(element.id, this.bga.gameui.format_string("${colorLabel} company's marker", {
+                    colorLabel: _(colorLabel),
+                }), "");
+            },
+        });
+        const stocks = {
+            direction: {},
+            railways: {},
+        };
+        const { players } = this.game.gamedatas;
+        this.game.keysToNumbers(players).forEach((playerId) => {
+            stocks.direction[playerId] = new BgaCards.LineStock(manager, document.getElementById(`nar_directionTrains-${playerId}`), {
+                center: false,
+                gap: "4px",
+                sort: BgaCards.sort("companyId"),
+                autoPlace: ({ location, locationArg }) => {
+                    return location === "hand" && locationArg === playerId;
+                },
+            });
+        });
+        for (let companyId = 1; companyId <= 5; companyId++) {
+            stocks.railways[companyId] = new BgaCards.CardStock(manager, document.getElementById(`nar_companyTrain-${companyId}`), {
+                autoPlace: ({ location, locationArg }) => {
+                    return location === "railway" && locationArg === companyId;
+                },
+            });
+        }
+        this.game.managers.trains = manager;
+        this.game.stocks.trains = stocks;
+    }
+    setup() {
+        this.build();
+        const { managers, gamedatas } = this.game;
+        const { publicTrains } = gamedatas.trains;
+        managers.trains.placeCards(publicTrains);
+    }
 }
 
 class State {
-  constructor(game) {
-    this.game = game;
-    this.bga = this.game.bga;
-  }
-  getAllStocks() {
-    const stocks = [];
-    const extractStocks = (value) => {
-      if (!value || typeof value !== "object") {
-        return;
-      }
-      if ("setSelectionMode" in value && "unselectAll" in value) {
-        stocks.push(value);
-        return;
-      }
-      Object.values(value).forEach(extractStocks);
-    };
-    extractStocks(this.game.stocks);
-    return stocks;
-  }
-  unselectAllOtherStocks(exceptionStocks = []) {
-    this.getAllStocks().forEach((stock) => {
-      if (!exceptionStocks.includes(stock)) {
-        stock.unselectAll(true);
-      }
-    });
-  }
-  disableAllSelections(exceptionStocks = []) {
-    this.getAllStocks().forEach((stock) => {
-      if (!exceptionStocks.includes(stock)) {
-        stock.setSelectionMode("none");
-      }
-    });
-  }
-  onEnteringState(args, isCurrentPlayerActive) {}
-  onPlayerActivationChange(args, isCurrentPlayerActive) {}
-  onLeavingState(args, isCurrentPlayerActive) {
-    this.disableAllSelections();
-  }
-  restoreButtons(args) {}
-  addOfferInput(args) {
-    const { maxOffer } = args;
-    this.bga.statusBar.addActionButton(
-      "−",
-      () => {
-        const inputElement = document.getElementById("nar_offerInput");
-        const currentInput = Number(inputElement.textContent.split("$")[1]);
-        if (currentInput === 1) {
-          return;
-        }
-        inputElement.textContent = `$${currentInput - 1}`;
-      },
-      { id: "nar_offerInput-minus", color: "secondary" },
-    );
-    this.bga.statusBar.addActionButton(
-      "+",
-      () => {
-        const inputElement = document.getElementById("nar_offerInput");
-        const currentInput = Number(inputElement.textContent.split("$")[1]);
-        if (currentInput === maxOffer) {
-          return;
-        }
-        inputElement.textContent = `$${currentInput + 1}`;
-      },
-      { id: "nar_offerInput-plus", color: "secondary" },
-    );
-    document
-      .getElementById("nar_offerInput-minus")
-      .insertAdjacentHTML(
-        "afterend",
-        `<span id="nar_offerInput" class="nar_offerInput action-button">$1</span>`,
-      );
-  }
-  async notif_buyShare(args) {
-    const { managers, counters } = this.game;
-    const { playerId, share } = args;
-    await managers.shares.removeCard(share, {
-      slideTo: document.getElementById(
-        `nar_shareCounter-${playerId}-${share.companyId}`,
-      ),
-    });
-    const counter = counters.shares[playerId][share.companyId];
-    counter.incValue(1);
-  }
-  async notif_updateDirector(args) {
-    const { trains } = this.game.stocks;
-    const { playerId, train } = args;
-    await trains.direction[playerId].addCard(train, {
-      fromElement: document.getElementById(
-        `nar_companyTrain-${train.companyId}`,
-      ),
-    });
-  }
+    constructor(game) {
+        this.game = game;
+        this.bga = this.game.bga;
+    }
+    getAllStocks() {
+        const stocks = [];
+        const extractStocks = (value) => {
+            if (!value || typeof value !== "object") {
+                return;
+            }
+            if ("setSelectionMode" in value && "unselectAll" in value) {
+                stocks.push(value);
+                return;
+            }
+            Object.values(value).forEach(extractStocks);
+        };
+        extractStocks(this.game.stocks);
+        return stocks;
+    }
+    unselectAllOtherStocks(exceptionStocks = []) {
+        this.getAllStocks().forEach((stock) => {
+            if (!exceptionStocks.includes(stock)) {
+                stock.unselectAll(true);
+            }
+        });
+    }
+    disableAllSelections(exceptionStocks = []) {
+        this.getAllStocks().forEach((stock) => {
+            if (!exceptionStocks.includes(stock)) {
+                stock.setSelectionMode("none");
+            }
+        });
+    }
+    onEnteringState(args, isCurrentPlayerActive) { }
+    onPlayerActivationChange(args, isCurrentPlayerActive) { }
+    onLeavingState(args, isCurrentPlayerActive) {
+        this.disableAllSelections();
+    }
+    restoreButtons(args) { }
+    addOfferInput(args) {
+        const { maxOffer } = args;
+        this.bga.statusBar.addActionButton("−", () => {
+            const inputElement = document.getElementById("nar_offerInput");
+            const currentInput = Number(inputElement.textContent.split("$")[1]);
+            if (currentInput === 1) {
+                return;
+            }
+            inputElement.textContent = `$${currentInput - 1}`;
+        }, { id: "nar_offerInput-minus", color: "secondary" });
+        this.bga.statusBar.addActionButton("+", () => {
+            const inputElement = document.getElementById("nar_offerInput");
+            const currentInput = Number(inputElement.textContent.split("$")[1]);
+            if (currentInput === maxOffer) {
+                return;
+            }
+            inputElement.textContent = `$${currentInput + 1}`;
+        }, { id: "nar_offerInput-plus", color: "secondary" });
+        document
+            .getElementById("nar_offerInput-minus")
+            .insertAdjacentHTML("afterend", `<span id="nar_offerInput" class="nar_offerInput action-button">$1</span>`);
+    }
+    async notif_buyShare(args) {
+        const { managers, counters } = this.game;
+        const { playerId, share } = args;
+        await managers.shares.removeCard(share, {
+            slideTo: document.getElementById(`nar_shareCounter-${playerId}-${share.companyId}`),
+        });
+        const counter = counters.shares[playerId][share.companyId];
+        counter.incValue(1);
+    }
+    async notif_updateDirector(args) {
+        const { trains } = this.game.stocks;
+        const { playerId, train } = args;
+        await trains.direction[playerId].addCard(train, {
+            fromElement: document.getElementById(`nar_companyTrain-${train.companyId}`),
+        });
+    }
 }
 
 class ChooseShare extends State {
-  constructor(game) {
-    super(game);
-  }
-  onEnteringState(args, isCurrentPlayerActive) {
-    super.onEnteringState(args, isCurrentPlayerActive);
-    if (!isCurrentPlayerActive) {
-      return;
+    constructor(game) {
+        super(game);
     }
-    const { choosableShares } = args;
-    this.restoreButtons(args);
-    const { table } = this.game.stocks.shares;
-    Object.values(table).forEach((stock) => {
-      stock.setSelectionMode("single", choosableShares);
-      stock.onCardClick = ({ id }) => {
-        this.unselectAllOtherStocks([stock]);
-        this.bga.actions.performAction("actChooseShare", { shareId: id });
-      };
-    });
-  }
-  onLeavingState(args, isCurrentPlayerActive) {
-    super.onLeavingState(args, isCurrentPlayerActive);
-  }
+    onEnteringState(args, isCurrentPlayerActive) {
+        super.onEnteringState(args, isCurrentPlayerActive);
+        if (!isCurrentPlayerActive) {
+            return;
+        }
+        const { choosableShares } = args;
+        this.restoreButtons(args);
+        const { table } = this.game.stocks.shares;
+        Object.values(table).forEach((stock) => {
+            stock.setSelectionMode("single", choosableShares);
+            stock.onCardClick = ({ id }) => {
+                this.unselectAllOtherStocks([stock]);
+                this.bga.actions.performAction("actChooseShare", { shareId: id });
+            };
+        });
+    }
+    onLeavingState(args, isCurrentPlayerActive) {
+        super.onLeavingState(args, isCurrentPlayerActive);
+    }
 }
-let Args$2 = class Args {};
+let Args$2 = class Args {
+};
 
 class CoverOffer extends State {
-  constructor(game) {
-    super(game);
-  }
-  onEnteringState(args, isCurrentPlayerActive) {
-    super.onEnteringState(args, isCurrentPlayerActive);
-    if (!isCurrentPlayerActive) {
-      return;
+    constructor(game) {
+        super(game);
     }
-    this.restoreButtons(args);
-    const { chosenShare, canCoverOffer } = args;
-    document
-      .getElementById(`nar_share-${chosenShare.id}`)
-      .classList.add("nar_share-chosen");
-    if (canCoverOffer) {
-      this.bga.statusBar.addActionButton(_("cover"), () => {
-        this.bga.actions.performAction("actCoverOffer");
-      });
+    onEnteringState(args, isCurrentPlayerActive) {
+        super.onEnteringState(args, isCurrentPlayerActive);
+        if (!isCurrentPlayerActive) {
+            return;
+        }
+        this.restoreButtons(args);
+        const { chosenShare, canCoverOffer } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            .classList.add("nar_share-chosen");
+        if (canCoverOffer) {
+            this.bga.statusBar.addActionButton(_("cover"), () => {
+                this.bga.actions.performAction("actCoverOffer");
+            });
+        }
+        this.bga.statusBar.addActionButton(_("skip"), () => {
+            this.bga.actions.performAction("actSkip");
+        }, { color: "secondary" });
     }
-    this.bga.statusBar.addActionButton(
-      _("skip"),
-      () => {
-        this.bga.actions.performAction("actSkip");
-      },
-      { color: "secondary" },
-    );
-  }
-  onLeavingState(args, isCurrentPlayerActive) {
-    super.onLeavingState(args, isCurrentPlayerActive);
-    const { chosenShare } = args;
-    document
-      .getElementById(`nar_share-${chosenShare.id}`)
-      ?.classList.remove("nar_share-chosen");
-  }
+    onLeavingState(args, isCurrentPlayerActive) {
+        super.onLeavingState(args, isCurrentPlayerActive);
+        const { chosenShare } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            ?.classList.remove("nar_share-chosen");
+    }
 }
-let Args$1 = class Args {};
+let Args$1 = class Args {
+};
 
 class Offer extends State {
-  constructor(game) {
-    super(game);
-  }
-  onEnteringState(args, isCurrentPlayerActive) {
-    super.onEnteringState(args, isCurrentPlayerActive);
-    if (!isCurrentPlayerActive) {
-      return;
+    constructor(game) {
+        super(game);
     }
-    this.restoreButtons(args);
-    this.addOfferInput(args);
-    const { chosenShare } = args;
-    document
-      .getElementById(`nar_share-${chosenShare.id}`)
-      .classList.add("nar_share-chosen");
-    this.bga.statusBar.addActionButton(_("confirm"), () => {
-      const inputElement = document.getElementById("nar_offerInput");
-      const offer = Number(inputElement.textContent.split("$")[1]);
-      this.bga.actions.performAction("actOffer", { offer });
-    });
-  }
-  onLeavingState(args, isCurrentPlayerActive) {
-    super.onLeavingState(args, isCurrentPlayerActive);
-    const { chosenShare } = args;
-    document
-      .getElementById(`nar_share-${chosenShare.id}`)
-      ?.classList.remove("nar_share-chosen");
-  }
+    onEnteringState(args, isCurrentPlayerActive) {
+        super.onEnteringState(args, isCurrentPlayerActive);
+        if (!isCurrentPlayerActive) {
+            return;
+        }
+        this.restoreButtons(args);
+        this.addOfferInput(args);
+        const { chosenShare } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            .classList.add("nar_share-chosen");
+        this.bga.statusBar.addActionButton(_("confirm"), () => {
+            const inputElement = document.getElementById("nar_offerInput");
+            const offer = Number(inputElement.textContent.split("$")[1]);
+            this.bga.actions.performAction("actOffer", { offer });
+        });
+    }
+    onLeavingState(args, isCurrentPlayerActive) {
+        super.onLeavingState(args, isCurrentPlayerActive);
+        const { chosenShare } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            ?.classList.remove("nar_share-chosen");
+    }
 }
-class Args {}
+class Args {
+}
 
 class Game {
-  constructor(bga) {
-    this.bga = bga;
-  }
-  setup(gamedatas) {
-    this.gamedatas = gamedatas;
-    this.stocks = {};
-    this.counters = {};
-    this.insertBaseHTML();
-    this.managers = {
-      animations: new BgaAnimations.Manager({
-        animationsActive: () => this.bga.gameui.bgaAnimationsActive(),
-      }),
-      zoom: new BgaZoom.Manager({
-        element: document.getElementById("nar_gameArea"),
-        localStorageZoomKey: `bga-zoom_NAR_${window.innerWidth <= 400 ? "sm" : "md"}`,
-        defaultZoom: window.innerWidth <= 400 ? 0.5 : 1,
-      }),
-    };
-    const _Cities = new Cities(this);
-    _Cities.setup();
-    const _Shares = new Shares(this);
-    _Shares.setup();
-    const _Trains = new Trains(this);
-    _Trains.setup();
-    this.registerStates();
-    this.setupNotifications();
-  }
-  setupNotifications() {
-    this.bga.notifications.setupPromiseNotifications({
-      handlers: [new State(this), ...this.bga.states.getStateClasses()],
-    });
-  }
-  insertBaseHTML() {
-    const { players, COMPANIES, shares, capital } = this.gamedatas;
-    this.keysToNumbers(players).forEach((playerId) => {
-      this.bga.playerPanels.getElement(playerId).insertAdjacentHTML(
-        "beforeend",
-        `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel">
+    constructor(bga) {
+        this.bga = bga;
+    }
+    setup(gamedatas) {
+        this.gamedatas = gamedatas;
+        this.stocks = {};
+        this.counters = {};
+        this.insertBaseHTML();
+        this.managers = {
+            animations: new BgaAnimations.Manager({
+                animationsActive: () => this.bga.gameui.bgaAnimationsActive(),
+            }),
+            zoom: new BgaZoom.Manager({
+                element: document.getElementById("nar_gameArea"),
+                localStorageZoomKey: `bga-zoom_NAR_${window.innerWidth <= 400 ? "sm" : "md"}`,
+                defaultZoom: window.innerWidth <= 400 ? 0.5 : 1,
+            }),
+        };
+        const _Cities = new Cities(this);
+        _Cities.setup();
+        const _Shares = new Shares(this);
+        _Shares.setup();
+        const _Trains = new Trains(this);
+        _Trains.setup();
+        this.registerStates();
+        this.setupNotifications();
+    }
+    setupNotifications() {
+        this.bga.notifications.setupPromiseNotifications({
+            handlers: [new State(this), ...this.bga.states.getStateClasses()],
+        });
+    }
+    insertBaseHTML() {
+        const { players, COMPANIES, shares, capital } = this.gamedatas;
+        this.keysToNumbers(players).forEach((playerId) => {
+            this.bga.playerPanels.getElement(playerId).insertAdjacentHTML("beforeend", `<div id="nar_playerPanel-${playerId}" class="nar_playerPanel">
           <div id="nar_shareCounters-${playerId}" class="nar_shareCounters"></div>
           <div id="nar_directionTrains-${playerId}" class="nar_directionTrains"></div>
-        </div>`,
-      );
-      const countersElement = document.getElementById(
-        `nar_shareCounters-${playerId}`,
-      );
-      const counters = {};
-      const handCounts = shares.handCounts[playerId];
-      for (let companyId = 1; companyId <= 5; companyId++) {
-        countersElement.insertAdjacentHTML(
-          "beforeend",
-          `<div id="nar_shareCounter-${playerId}-${companyId}" class="nar_shareCounter">
+        </div>`);
+            const countersElement = document.getElementById(`nar_shareCounters-${playerId}`);
+            const counters = {};
+            const handCounts = shares.handCounts[playerId];
+            for (let companyId = 1; companyId <= 5; companyId++) {
+                countersElement.insertAdjacentHTML("beforeend", `<div id="nar_shareCounter-${playerId}-${companyId}" class="nar_shareCounter">
               <i data-company="${companyId}"></i>
               <span id="nar_shareCount-${playerId}-${companyId}"></span>
-          </div>`,
-        );
-        const { colorLabel } = COMPANIES[companyId];
-        this.bga.gameui.addTooltip(
-          `nar_shareCounter-${playerId}-${companyId}`,
-          this.bga.gameui.format_string("Shares of ${colorLabel} company", {
-            colorLabel: _(colorLabel),
-          }),
-          "",
-        );
-        counters[companyId] = new ebg.counter();
-        counters[companyId].create(`nar_shareCount-${playerId}-${companyId}`, {
-          value: handCounts[companyId],
+          </div>`);
+                const { colorLabel } = COMPANIES[companyId];
+                this.bga.gameui.addTooltip(`nar_shareCounter-${playerId}-${companyId}`, this.bga.gameui.format_string("Shares of ${colorLabel} company", {
+                    colorLabel: _(colorLabel),
+                }), "");
+                counters[companyId] = new ebg.counter();
+                counters[companyId].create(`nar_shareCount-${playerId}-${companyId}`, {
+                    value: handCounts[companyId],
+                });
+            }
+            this.counters.shares = {
+                ...this.counters.shares,
+                [playerId]: counters,
+            };
         });
-      }
-      this.counters.shares = {
-        ...this.counters.shares,
-        [playerId]: counters,
-      };
-    });
-    const playerId = this.bga.players.getCurrentPlayerId();
-    const { money } = this.bga.players.getCurrentPlayer();
-    document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML(
-      "afterbegin",
-      `<div id="nar_money" class="nar_money">
+        const playerId = this.bga.players.getCurrentPlayerId();
+        const { money } = this.bga.players.getCurrentPlayer();
+        document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML("afterbegin", `<div id="nar_money" class="nar_money">
         <span id="nar_moneyCounter" class="nar_moneyCounter">
           $<span id="nar_moneyCount" class="nar_moneyCount"></span>
         </span>
-      </div>`,
-    );
-    this.bga.gameui.addTooltip("nar_money", _("money"), "");
-    this.counters.money = new ebg.counter();
-    this.counters.money.create(`nar_moneyCount`, {
-      value: money,
-      playerCounter: "money",
-      playerId,
-    });
-    this.bga.gameArea.getElement().insertAdjacentHTML(
-      "beforeend",
-      `<div id="nar_gameArea" class="nar_gameArea">
+      </div>`);
+        this.bga.gameui.addTooltip("nar_money", _("money"), "");
+        this.counters.money = new ebg.counter();
+        this.counters.money.create(`nar_moneyCount`, {
+            value: money,
+            playerCounter: "money",
+            playerId,
+        });
+        this.bga.gameArea.getElement().insertAdjacentHTML("beforeend", `<div id="nar_gameArea" class="nar_gameArea">
         <div id="nar_playArea" class="nar_playArea">
           <div id="nar_companies" class="nar_companies"></div>
         </div>
@@ -510,52 +440,44 @@ class Game {
           <div id="nar_shareTable" class="nar_shareTable"></div>
           <div id="nar_cityTable" class="nar_cityTable"></div>
         </div>
-      </div>`,
-    );
-    this.counters.capital = {};
-    for (let companyId = 1; companyId <= 5; companyId++) {
-      document.getElementById("nar_companies").insertAdjacentHTML(
-        "beforeend",
-        `<div id="nar_company-${companyId}" class="nar_company">
+      </div>`);
+        this.counters.capital = {};
+        for (let companyId = 1; companyId <= 5; companyId++) {
+            document.getElementById("nar_companies").insertAdjacentHTML("beforeend", `<div id="nar_company-${companyId}" class="nar_company">
           <div id="nar_companyTrain-${companyId}" class="nar_companyTrain"></div>
           <div id="nar_capital-${companyId}" class="nar_money">
             <span id="nar_capitalCounter-${companyId}" class="nar_moneyCounter">
               $<span id="nar_capitalCount-${companyId}" class="nar_moneyCount"></span>
             </span>
           </div>
-        </div>`,
-      );
-      const { colorLabel } = COMPANIES[companyId];
-      this.bga.gameui.addTooltip(
-        `nar_capital-${companyId}`,
-        this.bga.gameui.format_string("${colorLabel} company's capital", {
-          colorLabel: _(colorLabel),
-        }),
-        "",
-      );
-      const counter = new ebg.counter();
-      counter.create(`nar_capitalCount-${companyId}`, {
-        tableCounter: `capital_${companyId}`,
-        value: capital[companyId],
-      });
-      this.counters.capital[companyId] = counter;
+        </div>`);
+            const { colorLabel } = COMPANIES[companyId];
+            this.bga.gameui.addTooltip(`nar_capital-${companyId}`, this.bga.gameui.format_string("${colorLabel} company's capital", {
+                colorLabel: _(colorLabel),
+            }), "");
+            const counter = new ebg.counter();
+            counter.create(`nar_capitalCount-${companyId}`, {
+                tableCounter: `capital_${companyId}`,
+                value: capital[companyId],
+            });
+            this.counters.capital[companyId] = counter;
+        }
     }
-  }
-  registerStates() {
-    const states = {
-      ChooseShare: new ChooseShare(this),
-      Offer: new Offer(this),
-      CoverOffer: new CoverOffer(this),
-    };
-    for (const stateName in states) {
-      this.bga.states.register(stateName, states[stateName]);
+    registerStates() {
+        const states = {
+            ChooseShare: new ChooseShare(this),
+            Offer: new Offer(this),
+            CoverOffer: new CoverOffer(this),
+        };
+        for (const stateName in states) {
+            this.bga.states.register(stateName, states[stateName]);
+        }
     }
-  }
-  keysToNumbers(object) {
-    return Object.keys(object).map((key) => {
-      return Number(key);
-    });
-  }
+    keysToNumbers(object) {
+        return Object.keys(object).map((key) => {
+            return Number(key);
+        });
+    }
 }
 
 export { Game };

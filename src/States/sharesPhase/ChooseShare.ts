@@ -24,7 +24,7 @@ export class ChooseShare extends State {
 
       stock.onCardClick = ({ id }) => {
         this.unselectAllOtherStocks([stock]);
-        this.bga.actions.performAction("actChooseShare", { itemId: id });
+        this.bga.actions.performAction("actChooseShare", { shareId: id });
       };
     });
   }
