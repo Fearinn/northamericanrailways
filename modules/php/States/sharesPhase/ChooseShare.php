@@ -9,6 +9,7 @@ use Bga\GameFramework\Helpers\Collection;
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\NorthAmericanRailways\Game;
 use Bga\Games\NorthAmericanRailways\items\Share;
 use Bga\Games\NorthAmericanRailways\items\Shares;
@@ -34,13 +35,24 @@ class ChooseShare extends GameState
     {
         $choosableShares = $this->Shares->getChoosableShares();
         $hasFinishedPhase = $this->game->hasFinishedPhase($activePlayerId, "shares");
-        $noMoney = $this->game->money->get($activePlayerId) === 0;
-        $_no_notify = $noMoney || $hasFinishedPhase || $choosableShares->isEmpty();
+
+        $money = $this->game->money->get($activePlayerId);
+        $noMoney = $money === 0;
+
+        $isDirectorOfAll = $choosableShares->every(
+            function ($share) use ($activePlayerId) {
+                return $this->Shares->getDirector($share->companyId) === $activePlayerId;
+            }
+        );
+
+        $forcedToBuy = $isDirectorOfAll && $money <= 10;
+        $_no_notify = $noMoney || $hasFinishedPhase || $forcedToBuy || $choosableShares->isEmpty();
 
         return [
             "choosableShares" => $choosableShares,
             "hasFinishedPhase" => $hasFinishedPhase,
             "noMoney" => $noMoney,
+            "forcedToBuy" => $forcedToBuy,
             "_no_notify" => $_no_notify,
         ];
     }
@@ -48,6 +60,10 @@ class ChooseShare extends GameState
     public function onEnteringState(int $activePlayerId, array $args)
     {
         $this->game->undoSavepoint();
+
+        if ($args["forcedToBuy"]) {
+            return BuyShareForced::class;
+        }
 
         if ($args["_no_notify"]) {
             $this->game->togglePhase($activePlayerId, "shares", true);
@@ -77,8 +93,16 @@ class ChooseShare extends GameState
     #[PossibleAction]
     public function actChooseShare(
         int $activePlayerId,
+        array $args,
         #[IntParam(min: 1, max: 30)] int $shareId
     ): string {
+        /** @var Collection<Share> $choosableShares */
+        $choosableShares = $args["choosableShares"];
+
+        if (!in_array($shareId, $choosableShares->keys())) {
+            throw new VisibleSystemException(ErrorMessage . "3");
+        }
+
         /**  @var Share $share */
         $share = Shares::$manager->getItemById($shareId);
 
@@ -115,7 +139,6 @@ class ChooseShare extends GameState
         /** @var Collection<Share> $choosableShares */
         $choosableShares = $args["choosableShares"];
         $shareId = (int) $this->getRandomZombieChoice($choosableShares->keys());
-
-        return $this->actChooseShare($playerId, $shareId);
+        return $this->actChooseShare($playerId, $args, $shareId);
     }
 }

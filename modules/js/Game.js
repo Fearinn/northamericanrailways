@@ -285,6 +285,38 @@ class Undo extends State {
     }
 }
 
+class BuyShareForced extends State {
+    constructor(game) {
+        super(game);
+    }
+    onEnteringState(args, isCurrentPlayerActive) {
+        super.onEnteringState(args, isCurrentPlayerActive);
+        if (!isCurrentPlayerActive) {
+            return;
+        }
+        const { choosableShares } = args;
+        this.restoreButtons(args);
+        const { table } = this.game.stocks.shares;
+        Object.values(table).forEach((stock) => {
+            stock.setSelectionMode("single", choosableShares);
+            stock.onSelectionChange = (selection, { id }) => {
+                this.restoreButtons(args);
+                if (selection.length === 0) {
+                    return;
+                }
+                this.unselectAllOtherStocks([stock]);
+                this.bga.statusBar.addActionButton(_("confirm"), () => {
+                    this.bga.actions.performAction("actBuyShareForced", {
+                        shareId: id,
+                    });
+                });
+            };
+        });
+    }
+}
+let Args$3 = class Args {
+};
+
 class ChooseShare extends State {
     constructor(game) {
         super(game);
@@ -511,6 +543,7 @@ class Game {
     registerStates() {
         const states = {
             ChooseShare: new ChooseShare(this),
+            BuyShareForced: new BuyShareForced(this),
             Offer: new Offer(this),
             CoverOffer: new CoverOffer(this),
         };
