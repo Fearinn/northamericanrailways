@@ -8,6 +8,7 @@ use Bga\GameFramework\Components\ItemManager\ItemFieldKind;
 
 use Bga\GameFramework\Components\ItemManager\ItemLocation;
 use Bga\GameFramework\Components\ItemManager\ItemManager;
+use Bga\GameFramework\Helpers\Collection;
 use Bga\Games\NorthAmericanRailways\Game;
 
 class Cities
@@ -20,6 +21,8 @@ class Cities
     public static function init(Game $game): void
     {
         if (self::$manager === null) {
+            City::$CITIES = $game->CITIES;
+
             self::$manager = $game->bga->itemManagerFactory->createItemManager(
                 City::class,
                 locations: [...ItemLocation::getDefaults(), new ItemLocation("railway")],
@@ -45,13 +48,13 @@ class Cities
     {
         $cities = [];
 
-        foreach ($this->CITIES as $cityId => $CITY) {
-            if ($cityId === 0) {
+        foreach ($this->CITIES as $uid => $CITY) {
+            if ($uid === 0) {
                 foreach ($this->COMPANIES as $companyId => $COMPANY) {
                     $cities[] = [
                         "location" => "railway",
                         "locationArg" => $companyId,
-                        "cityId" => $cityId
+                        "uid" => $uid
                     ];
                 }
                 continue;
@@ -59,7 +62,7 @@ class Cities
 
             $cities[] = [
                 "location" => "deck",
-                "cityId" => $cityId,
+                "uid" => $uid,
             ];
         }
 
@@ -80,11 +83,29 @@ class Cities
             "CITIES" => $this->CITIES,
         ];
     }
+
+    public function getBuyableCities(int $companyId): Collection
+    {
+        /** @var Collection<City> $cities */
+        $cities = self::$manager->getItemsByFieldNames([
+            "location" => "table",
+            "order" => 0,
+        ]);
+
+        $cities = $cities->filter(function ($city) use ($companyId) {
+            $capital = $this->game->capital[$companyId]->get();
+            return $capital >= $city->getCost();
+        });
+
+        return $cities;
+    }
 }
 
 #[Item("city")]
 class City
 {
+    public static array $CITIES;
+
     #[ItemField(kind: ItemFieldKind::ID)]
     public int $id;
 
@@ -98,5 +119,25 @@ class City
     public int $order;
 
     #[ItemField]
-    public int $cityId;
+    public int $uid;
+
+    public function getCost(): int
+    {
+        return self::$CITIES[$this->uid]["cost"];
+    }
+
+    public function getIncome(): int
+    {
+        return self::$CITIES[$this->uid]["income"];
+    }
+
+    public function getRoute(): int
+    {
+        return self::$CITIES[$this->uid]["route"];
+    }
+
+    public function getLabel(): string
+    {
+        return self::$CITIES[$this->uid]["label"];
+    }
 }

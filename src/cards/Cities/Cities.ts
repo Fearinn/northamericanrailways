@@ -19,16 +19,16 @@ export class Cities extends Cards {
       type: "nar_city",
       cardHeight: 100,
       cardWidth: 145.6,
-      isCardVisible: ({ cityId }) => {
-        return cityId !== undefined;
+      isCardVisible: ({ uid }) => {
+        return uid !== undefined;
       },
       setupDiv: (card, element) => {
         element.classList.add("nar_card");
       },
-      setupFrontDiv: ({ cityId }, element) => {
-        element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${cityId}.jpg`)})`;
+      setupFrontDiv: ({ uid }, element) => {
+        element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${uid}.jpg`)})`;
 
-        const { label } = this.CITIES[cityId];
+        const { label } = this.CITIES[uid];
         this.bga.gameui.addTooltip(element.id, _(label), "");
       },
     });
@@ -91,7 +91,7 @@ export class Cities extends Cards {
 }
 
 export interface CityCard extends Card {
-  cityId: number;
+  uid: number;
   location: "table" | "railway";
 }
 

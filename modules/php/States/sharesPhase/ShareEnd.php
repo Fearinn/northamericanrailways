@@ -6,6 +6,7 @@ namespace Bga\Games\NorthAmericanRailways\States\sharesPhase;
 
 use Bga\GameFramework\StateType;
 use Bga\Games\NorthAmericanRailways\Game;
+use Bga\Games\NorthAmericanRailways\States\citiesPhase\ChooseCompany;
 use Bga\Games\NorthAmericanRailways\States\sharesPhase\ChooseShare;
 
 class ShareEnd extends \Bga\GameFramework\States\GameState
@@ -29,6 +30,6 @@ class ShareEnd extends \Bga\GameFramework\States\GameState
             $this->game->togglePhase($playerId, "shares", false);
         }
 
-        return ChooseShare::class;
+        return ChooseCompany::class;
     }
 }

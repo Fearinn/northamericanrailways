@@ -24,6 +24,7 @@ class Shares
     {
         if (self::$manager === null) {
             Share::$COMPANIES = $game->COMPANIES;
+
             self::$manager = $game->bga->itemManagerFactory->createItemManager(
                 Share::class,
                 locations: [

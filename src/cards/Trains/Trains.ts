@@ -62,6 +62,12 @@ export class Trains extends Cards {
         manager,
         document.getElementById(`nar_companyTrain-${companyId}`),
         {
+          selectableCardStyle: {
+            outlineSize: 0,
+          },
+          selectedCardStyle: {
+            outlineSize: 0,
+          },
           autoPlace: ({ location, locationArg }) => {
             return location === "railway" && locationArg === companyId;
           },

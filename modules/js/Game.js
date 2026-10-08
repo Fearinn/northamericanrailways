@@ -22,15 +22,15 @@ class Cities extends Cards {
             type: "nar_city",
             cardHeight: 100,
             cardWidth: 145.6,
-            isCardVisible: ({ cityId }) => {
-                return cityId !== undefined;
+            isCardVisible: ({ uid }) => {
+                return uid !== undefined;
             },
             setupDiv: (card, element) => {
                 element.classList.add("nar_card");
             },
-            setupFrontDiv: ({ cityId }, element) => {
-                element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${cityId}.jpg`)})`;
-                const { label } = this.CITIES[cityId];
+            setupFrontDiv: ({ uid }, element) => {
+                element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${uid}.jpg`)})`;
+                const { label } = this.CITIES[uid];
                 this.bga.gameui.addTooltip(element.id, _(label), "");
             },
         });
@@ -167,6 +167,12 @@ class Trains extends Cards {
         });
         for (let companyId = 1; companyId <= 5; companyId++) {
             stocks.railways[companyId] = new BgaCards.CardStock(manager, document.getElementById(`nar_companyTrain-${companyId}`), {
+                selectableCardStyle: {
+                    outlineSize: 0,
+                },
+                selectedCardStyle: {
+                    outlineSize: 0,
+                },
                 autoPlace: ({ location, locationArg }) => {
                     return location === "railway" && locationArg === companyId;
                 },
@@ -284,6 +290,30 @@ class Undo extends State {
         });
     }
 }
+
+class ChooseCompany extends State {
+    constructor(game) {
+        super(game);
+    }
+    onEnteringState(args, isCurrentPlayerActive) {
+        super.onEnteringState(args, isCurrentPlayerActive);
+        if (!isCurrentPlayerActive) {
+            return;
+        }
+        const { choosableCompanies } = args;
+        const { trains } = this.game.stocks;
+        for (let companyId = 1; companyId <= 5; companyId++) {
+            const stock = trains.railways[companyId];
+            stock.setSelectionMode("single", choosableCompanies.includes(companyId) ? null : []);
+            stock.onCardClick = () => {
+                this.unselectAllOtherStocks([stock]);
+                this.bga.actions.performAction("actChooseCompany", { companyId });
+            };
+        }
+    }
+}
+let Args$4 = class Args {
+};
 
 class BuyShareForced extends State {
     constructor(game) {
@@ -542,6 +572,7 @@ class Game {
     }
     registerStates() {
         const states = {
+            ChooseCompany: new ChooseCompany(this),
             ChooseShare: new ChooseShare(this),
             BuyShareForced: new BuyShareForced(this),
             Offer: new Offer(this),

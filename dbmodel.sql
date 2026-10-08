@@ -14,3 +14,5 @@
 --       you have to restart a game to see your changes in database.
 ALTER TABLE `player`
 ADD COLUMN `sharesPhase` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0;
+ALTER TABLE `player`
+ADD COLUMN `citiesPhase` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0;

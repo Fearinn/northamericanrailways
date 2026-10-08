@@ -30,6 +30,7 @@ define("gLeader", "gLeader");
 define("gOffer", "gOffer");
 define("gOfferor", "gOfferor");
 define("gOfferedCompanies", "gOfferedCompanies");
+define("gChosenCompany", "gChosenCompany");
 
 class Game extends \Bga\GameFramework\Table
 {
