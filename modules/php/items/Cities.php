@@ -22,6 +22,7 @@ class Cities
     {
         if (self::$manager === null) {
             City::$CITIES = $game->CITIES;
+            City::$COMPANIES = $game->COMPANIES;
 
             self::$manager = $game->bga->itemManagerFactory->createItemManager(
                 City::class,
@@ -105,6 +106,7 @@ class Cities
 class City
 {
     public static array $CITIES;
+    public static array $COMPANIES;
 
     #[ItemField(kind: ItemFieldKind::ID)]
     public int $id;
@@ -139,5 +141,11 @@ class City
     public function getLabel(): string
     {
         return self::$CITIES[$this->uid]["label"];
+    }
+
+    public function getColorLabel(): string
+    {
+        $COMPANY = self::$COMPANIES[$this->locationArg];
+        return $COMPANY["colorLabel"];
     }
 }

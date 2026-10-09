@@ -53,6 +53,15 @@ class ChooseCompany extends GameState
         ];
     }
 
+    public function onEnteringState(int $activePlayerId, array $args)
+    {
+        $this->game->undoSavepoint();
+
+        if ($args["_no_notify"]) {
+            return $this->actSkip($activePlayerId);
+        }
+    }
+
     #[PossibleAction]
     public function actChooseCompany(
         array $args,
@@ -66,6 +75,14 @@ class ChooseCompany extends GameState
 
         $this->bga->globals->set(gChosenCompany, $companyId);
         return BuyCity::class;
+    }
+
+    #[PossibleAction]
+    public function actSkip(
+        int $activePlayerId,
+    ): string {
+        $this->game->togglePhase($activePlayerId, "cities", true);
+        return CityNext::class;
     }
 
     function zombie(array $args)
