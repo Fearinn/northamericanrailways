@@ -119,7 +119,7 @@ class Shares
             "order" => 0,
         ]);
 
-        $offeredCompanies = $this->bga->globals->get(gOfferedCompanies);
+        $offeredCompanies = $this->bga->globals->get(gBlockedCompanies);
 
         $shares = $shares->filter(function ($share) use ($offeredCompanies) {
             return !in_array($share->companyId, $offeredCompanies);

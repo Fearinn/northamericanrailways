@@ -26,7 +26,7 @@ class ShareNext extends \Bga\GameFramework\States\GameState
     {
         $this->bga->globals->set(gOffer, null);
         $this->bga->globals->set(gOfferor, null);
-        $this->bga->globals->set(gOfferedCompanies, []);
+        $this->bga->globals->set(gBlockedCompanies, []);
         $players = $this->game->loadPlayersBasicInfos();
 
         $allEnded = array_all($players, function ($player, $playerId) {
