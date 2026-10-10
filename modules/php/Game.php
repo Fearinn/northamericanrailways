@@ -29,7 +29,7 @@ define("ErrorMessage", "Unexpected error. Please open a bug report: code ");
 define("gLeader", "gLeader");
 define("gOffer", "gOffer");
 define("gOfferor", "gOfferor");
-define("gBlockedCompanies", "gBlockedCompanies");
+define("gOfferedCompanies", "gOfferedCompanies");
 define("gChosenCompany", "gChosenCompany");
 
 class Game extends \Bga\GameFramework\Table
@@ -150,7 +150,7 @@ class Game extends \Bga\GameFramework\Table
 
         $playerId = $this->activeNextPlayer();
 
-        $this->bga->globals->set(gBlockedCompanies, []);
+        $this->bga->globals->set(gOfferedCompanies, []);
         $this->bga->globals->set(gLeader, $playerId);
 
         return ChooseShare::class;

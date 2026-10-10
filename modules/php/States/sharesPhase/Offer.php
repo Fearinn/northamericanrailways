@@ -59,9 +59,9 @@ class Offer extends GameState
         $share = $args["chosenShare"];
         $director = $this->Shares->getDirector($share->companyId);
 
-        $offeredCompanies = $this->bga->globals->get(gBlockedCompanies);
+        $offeredCompanies = $this->bga->globals->get(gOfferedCompanies);
         $offeredCompanies[] = $share->companyId;
-        $this->bga->globals->set(gBlockedCompanies, array_unique($offeredCompanies));
+        $this->bga->globals->set(gOfferedCompanies, array_unique($offeredCompanies));
 
         if ($director) {
             $this->bga->globals->set(gOffer, $offer);
