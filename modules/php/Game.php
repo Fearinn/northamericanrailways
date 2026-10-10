@@ -31,6 +31,7 @@ define("gOffer", "gOffer");
 define("gOfferor", "gOfferor");
 define("gOfferedCompanies", "gOfferedCompanies");
 define("gChosenCompany", "gChosenCompany");
+define("gBlockedCompanies", "gBlockedCompanies");
 
 class Game extends \Bga\GameFramework\Table
 {
@@ -151,6 +152,10 @@ class Game extends \Bga\GameFramework\Table
         $playerId = $this->activeNextPlayer();
 
         $this->bga->globals->set(gOfferedCompanies, []);
+        $this->bga->globals->set(
+            gBlockedCompanies,
+            array_fill_keys(array_keys($players), [])
+        );
         $this->bga->globals->set(gLeader, $playerId);
 
         return ChooseShare::class;

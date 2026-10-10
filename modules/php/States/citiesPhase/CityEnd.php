@@ -7,7 +7,7 @@ namespace Bga\Games\NorthAmericanRailways\States\citiesPhase;
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\Games\NorthAmericanRailways\Game;
-use Bga\Games\NorthAmericanRailways\States\scoringPhase\ScoringPhase;
+use Bga\Games\NorthAmericanRailways\States\ScoringPhase;
 
 class CityEnd extends GameState
 {
@@ -24,6 +24,11 @@ class CityEnd extends GameState
     public function onEnteringState(): string
     {
         $players = $this->game->loadPlayersBasicInfos();
+        
+        $this->bga->globals->set(
+            gBlockedCompanies,
+            array_fill_keys(array_keys($players), [])
+        );
 
         foreach ($players as $playerId => $player) {
             $this->game->togglePhase($playerId, "cities", false);

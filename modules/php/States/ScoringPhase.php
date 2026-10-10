@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bga\Games\NorthAmericanRailways\States\scoringPhase;
+namespace Bga\Games\NorthAmericanRailways\States;
 
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;

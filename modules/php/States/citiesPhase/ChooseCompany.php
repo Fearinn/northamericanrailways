@@ -36,19 +36,20 @@ class ChooseCompany extends GameState
     public function getArgs(int $activePlayerId): array
     {
         $companyIds = array_keys($this->game->COMPANIES);
+        $blockedCompanies = (array) $this->bga->globals->get(gBlockedCompanies);
+        $pBlockedCompanies = $blockedCompanies[$activePlayerId];
 
         $choosableCompanies = array_filter(
             $companyIds,
-            function ($companyId) use ($activePlayerId) {
-                return $this->Shares->getHandCount($activePlayerId, $companyId) > 0
-                    && !$this->Cities->getBuyableCities($companyId)->isEmpty();
+            function ($companyId) use ($activePlayerId, $pBlockedCompanies) {
+                return !in_array($companyId, $pBlockedCompanies) &&
+                    !$this->Cities->getBuyableCities($companyId)->isEmpty() &&
+                    $this->Shares->getHandCount($activePlayerId, $companyId) > 0;
             }
         );
 
-        $choosableCompanies = array_values($choosableCompanies);
-
         return [
-            "choosableCompanies" => $choosableCompanies,
+            "choosableCompanies" => array_values($choosableCompanies),
             "_no_notify" => !$choosableCompanies,
         ];
     }
@@ -64,12 +65,18 @@ class ChooseCompany extends GameState
 
     #[PossibleAction]
     public function actChooseCompany(
+        int $activePlayerId,
         array $args,
         #[IntParam(min: 1, max: 5)] int $companyId
     ): string {
         $choosableCompanies = (array) $args["choosableCompanies"];
+        $blockedCompanies = (array) $this->bga->globals->get(gBlockedCompanies);
+        $blockedCompanyIds = $blockedCompanies[$activePlayerId];
 
-        if (!in_array($companyId, $choosableCompanies)) {
+        if (
+            !in_array($companyId, $choosableCompanies)
+            || in_array($companyId, $blockedCompanyIds)
+        ) {
             throw new VisibleSystemException(ErrorMessage . "4");
         }
 
@@ -81,14 +88,22 @@ class ChooseCompany extends GameState
     public function actSkip(
         int $activePlayerId,
     ): string {
+        $this->bga->notify->all(
+            "message",
+            clienttranslate('${player_name} ends his Cities Phase'),
+            [
+                "playerId" => $activePlayerId
+            ]
+        );
+
         $this->game->togglePhase($activePlayerId, "cities", true);
         return CityNext::class;
     }
 
-    function zombie(array $args)
+    function zombie(int $playerId, array $args): string
     {
         $choosableCompanies = (array) $args["choosableCompanies"];
         $companyId = $this->getRandomZombieChoice($choosableCompanies);
-        return $this->actChooseCompany($args, $companyId);
+        return $this->actChooseCompany($playerId, $args, $companyId);
     }
 }
