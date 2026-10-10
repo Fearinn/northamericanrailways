@@ -22,12 +22,14 @@ class ShareNext extends \Bga\GameFramework\States\GameState
         );
     }
 
-    public function onEnteringState(): string
+    public function onEnteringState(int $activePlayerId): string
     {
+        $this->game->giveExtraTime($activePlayerId);
+        $players = $this->game->loadPlayersBasicInfos();
+
         $this->bga->globals->set(gOffer, null);
         $this->bga->globals->set(gOfferor, null);
         $this->bga->globals->set(gOfferedCompanies, []);
-        $players = $this->game->loadPlayersBasicInfos();
 
         $allEnded = array_all($players, function ($player, $playerId) {
             return $this->game->hasFinishedPhase($playerId, "shares");

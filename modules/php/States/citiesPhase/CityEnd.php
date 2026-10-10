@@ -21,10 +21,11 @@ class CityEnd extends GameState
         );
     }
 
-    public function onEnteringState(): string
+    public function onEnteringState(int $activePlayerId): string
     {
+        $this->game->giveExtraTime($activePlayerId);
         $players = $this->game->loadPlayersBasicInfos();
-        
+
         $this->bga->globals->set(
             gBlockedCompanies,
             array_fill_keys(array_keys($players), [])
