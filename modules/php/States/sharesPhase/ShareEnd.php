@@ -30,6 +30,8 @@ class ShareEnd extends \Bga\GameFramework\States\GameState
             $this->game->togglePhase($playerId, "shares", false);
         }
 
+        $leader = $this->game->globals->get(gLeader);
+        $this->gamestate->changeActivePlayer($leader);
         return ChooseCompany::class;
     }
 }

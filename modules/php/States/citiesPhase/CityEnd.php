@@ -7,7 +7,7 @@ namespace Bga\Games\NorthAmericanRailways\States\citiesPhase;
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\Games\NorthAmericanRailways\Game;
-use Bga\Games\NorthAmericanRailways\States\ScoringPhase;
+use Bga\Games\NorthAmericanRailways\States\IncomePhase;
 
 class CityEnd extends GameState
 {
@@ -34,6 +34,6 @@ class CityEnd extends GameState
             $this->game->togglePhase($playerId, "cities", false);
         }
 
-        return ScoringPhase::class;
+        return IncomePhase::class;
     }
 }

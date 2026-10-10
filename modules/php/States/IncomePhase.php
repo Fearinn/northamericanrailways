@@ -7,8 +7,9 @@ namespace Bga\Games\NorthAmericanRailways\States;
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\Games\NorthAmericanRailways\Game;
+use Bga\Games\NorthAmericanRailways\States\sharesPhase\ChooseShare;
 
-class ScoringPhase extends GameState
+class IncomePhase extends GameState
 {
     function __construct(
         protected Game $game,
@@ -20,10 +21,11 @@ class ScoringPhase extends GameState
         );
     }
 
-    public function onEnteringState(): void
+    public function onEnteringState(): string
     {
         $playerId = $this->changeLeader();
         $this->gamestate->changeActivePlayer($playerId);
+        return ChooseShare::class;
     }
 
     private function changeLeader(): int

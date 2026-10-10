@@ -22,6 +22,9 @@ class Cities extends Cards {
             type: "nar_city",
             cardHeight: 100,
             cardWidth: 145.6,
+            selectableCardStyle: {
+                outlineSize: 0,
+            },
             isCardVisible: ({ uid }) => {
                 return uid !== undefined;
             },
@@ -46,7 +49,9 @@ class Cities extends Cards {
                 autoPlace: ({ location, locationArg }) => {
                     return location === "table" && locationArg === column;
                 },
+                center: false,
                 direction: "column",
+                sort: BgaCards.sort("order"),
             });
         }
         for (let companyId = 1; companyId <= 5; companyId++) {
@@ -83,10 +88,6 @@ class Shares extends Cards {
             cardWidth: 145.6,
             selectableCardStyle: {
                 outlineSize: 0,
-            },
-            selectedCardStyle: {
-                outlineSize: 3,
-                outlineColor: "#8a2be2",
             },
             isCardVisible: ({ companyId }) => {
                 return companyId !== undefined;
@@ -290,6 +291,41 @@ class Undo extends State {
         });
     }
 }
+
+class BuyCity extends Undo {
+    constructor(game) {
+        super(game);
+    }
+    onEnteringState(args, isCurrentPlayerActive) {
+        super.onEnteringState(args, isCurrentPlayerActive);
+        if (!isCurrentPlayerActive) {
+            return;
+        }
+        const { buyableCities } = args;
+        this.restoreButtons(args);
+        const { table } = this.game.stocks.cities;
+        Object.values(table).forEach((stock) => {
+            stock.setSelectionMode("single", buyableCities);
+            stock.onSelectionChange = (selection, { id }) => {
+                this.bga.statusBar.removeActionButtons();
+                if (selection.length === 0) {
+                    return;
+                }
+                this.unselectAllOtherStocks([stock]);
+                this.bga.statusBar.addActionButton(_("confirm"), () => {
+                    this.bga.actions.performAction("actBuyCity", { cityId: id });
+                });
+            };
+        });
+    }
+    async notif_buyCity(args) {
+        const { city } = args;
+        const { railways } = this.game.stocks.cities;
+        await railways[city.locationArg].addCard(city);
+    }
+}
+let Args$5 = class Args {
+};
 
 class ChooseCompany extends State {
     constructor(game) {
@@ -572,6 +608,7 @@ class Game {
     }
     registerStates() {
         const states = {
+            BuyCity: new BuyCity(this),
             ChooseCompany: new ChooseCompany(this),
             ChooseShare: new ChooseShare(this),
             BuyShareForced: new BuyShareForced(this),

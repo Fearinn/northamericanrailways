@@ -5,6 +5,7 @@ import { Cities } from "./cards/Cities/Cities";
 import { Shares } from "./cards/Shares/Shares";
 import { Trains } from "./cards/Trains/Trains";
 import { BgaAnimations, BgaZoom } from "./libs";
+import { BuyCity } from "./States/citiesPhase/BuyCity";
 import { ChooseCompany } from "./States/citiesPhase/ChooseCompany";
 import { BuyShareForced } from "./States/sharesPhase/BuyShareForced";
 import { ChooseShare } from "./States/sharesPhase/ChooseShare";
@@ -192,6 +193,7 @@ export class Game {
 
   private registerStates(): void {
     const states = {
+      BuyCity: new BuyCity(this),
       ChooseCompany: new ChooseCompany(this),
       ChooseShare: new ChooseShare(this),
       BuyShareForced: new BuyShareForced(this),

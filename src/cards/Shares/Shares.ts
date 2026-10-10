@@ -17,10 +17,6 @@ export class Shares extends Cards {
       selectableCardStyle: {
         outlineSize: 0,
       },
-      selectedCardStyle: {
-        outlineSize: 3,
-        outlineColor: "#8a2be2",
-      },
       isCardVisible: ({ companyId }) => {
         return companyId !== undefined;
       },

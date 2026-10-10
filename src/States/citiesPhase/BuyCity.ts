@@ -1,0 +1,50 @@
+import { CityCard } from "../../cards/Cities/Cities";
+import { Game } from "../../Game";
+import { Undo } from "../State";
+
+export class BuyCity extends Undo {
+  constructor(game: Game) {
+    super(game);
+  }
+
+  protected onEnteringState(args: Args, isCurrentPlayerActive: boolean): void {
+    super.onEnteringState(args, isCurrentPlayerActive);
+
+    if (!isCurrentPlayerActive) {
+      return;
+    }
+
+    const { buyableCities } = args;
+    this.restoreButtons(args);
+
+    const { table } = this.game.stocks.cities;
+
+    Object.values(table).forEach((stock) => {
+      stock.setSelectionMode("single", buyableCities);
+
+      stock.onSelectionChange = (selection, { id }) => {
+        this.bga.statusBar.removeActionButtons();
+
+        if (selection.length === 0) {
+          return;
+        }
+
+        this.unselectAllOtherStocks([stock]);
+
+        this.bga.statusBar.addActionButton(_("confirm"), () => {
+          this.bga.actions.performAction("actBuyCity", { cityId: id });
+        });
+      };
+    });
+  }
+
+  public async notif_buyCity(args: { city: CityCard }): Promise<void> {
+    const { city } = args;
+    const { railways } = this.game.stocks.cities;
+    await railways[city.locationArg].addCard(city);
+  }
+}
+
+class Args {
+  buyableCities: Record<number, CityCard>;
+}

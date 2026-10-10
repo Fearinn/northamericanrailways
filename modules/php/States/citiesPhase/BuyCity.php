@@ -60,6 +60,8 @@ class BuyCity extends GameState
         $cost = $city->getCost();
         $this->game->capital[$companyId]->inc(-$cost);
         Cities::$manager->moveItem($city, ["railway", $companyId]);
+        $city->location = "railway";
+        $city->locationArg = $companyId;
 
         $blockedCompanies = (array) $this->bga->globals->get(gBlockedCompanies);
         $blockedCompanies[$activePlayerId][] = $companyId;
@@ -77,7 +79,7 @@ class BuyCity extends GameState
             ]
         );
 
-        return ChooseCompany::class;
+        return CityNext::class;
     }
 
     function zombie(int $playerId, array $args): string

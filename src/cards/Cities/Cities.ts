@@ -19,6 +19,9 @@ export class Cities extends Cards {
       type: "nar_city",
       cardHeight: 100,
       cardWidth: 145.6,
+      selectableCardStyle: {
+        outlineSize: 0,
+      },
       isCardVisible: ({ uid }) => {
         return uid !== undefined;
       },
@@ -53,7 +56,9 @@ export class Cities extends Cards {
           autoPlace: ({ location, locationArg }) => {
             return location === "table" && locationArg === column;
           },
+          center: false,
           direction: "column",
+          sort: BgaCards.sort("order"),
         },
       );
     }
