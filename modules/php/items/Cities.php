@@ -100,6 +100,14 @@ class Cities
 
         return $cities;
     }
+
+    public function getRailwayCities(int $companyId): Collection
+    {
+        return self::$manager->getItemsByFieldNames([
+            "location" => "railway",
+            "locationArg" => $companyId,
+        ]);
+    }
 }
 
 #[Item("city")]
