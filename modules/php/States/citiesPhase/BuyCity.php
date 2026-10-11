@@ -86,6 +86,13 @@ class BuyCity extends GameState
         return CityNext::class;
     }
 
+    #[PossibleAction]
+    public function actUndo(): string
+    {
+        $this->game->undoRestorePoint();
+        return ChooseCompany::class;
+    }
+
     function zombie(int $playerId, array $args): string
     {
         $cityIds = $args["buyableCities"]->keys();
