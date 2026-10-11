@@ -514,6 +514,7 @@ class Args {
 class Game {
     constructor(bga) {
         this.bga = bga;
+        this.registerStates();
     }
     setup(gamedatas) {
         this.gamedatas = gamedatas;
@@ -536,7 +537,6 @@ class Game {
         _Shares.setup();
         const _Trains = new Trains(this);
         _Trains.setup();
-        this.registerStates();
         this.setupNotifications();
     }
     setupNotifications() {

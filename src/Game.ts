@@ -22,6 +22,7 @@ export class Game {
 
   constructor(bga: Bga<NAR_Player, NAR_Gamedatas>) {
     this.bga = bga;
+    this.registerStates();
   }
 
   public setup(gamedatas: NAR_Gamedatas) {
@@ -50,7 +51,6 @@ export class Game {
     const _Trains = new Trains(this);
     _Trains.setup();
 
-    this.registerStates();
     this.setupNotifications();
   }
 
