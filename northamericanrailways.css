@@ -157,6 +157,7 @@ html {
 
 .nar_money {
   position: relative;
+  flex-shrink: 0;
   height: 49.3px;
   width: 72px;
   box-shadow: 1px 1px 2px black;
@@ -179,7 +180,7 @@ html {
 .nar_companies {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 24px;
   width: 100%;
 }
 

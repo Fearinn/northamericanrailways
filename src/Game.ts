@@ -161,11 +161,13 @@ export class Game {
         "beforeend",
         /* html */
         `<div id="nar_company-${companyId}" class="nar_company">
-          <div id="nar_companyTrain-${companyId}" class="nar_companyTrain"></div>
-          <div id="nar_capital-${companyId}" class="nar_money">
-            <span id="nar_capitalCounter-${companyId}" class="nar_moneyCounter">
-              $<span id="nar_capitalCount-${companyId}" class="nar_moneyCount"></span>
-            </span>
+          <div id="nar_companyResources-${companyId}" class="nar_companyResources">
+            <div id="nar_companyTrain-${companyId}" class="nar_companyTrain"></div>
+            <div id="nar_capital-${companyId}" class="nar_money">
+              <span id="nar_capitalCounter-${companyId}" class="nar_moneyCounter">
+                $<span id="nar_capitalCount-${companyId}" class="nar_moneyCount"></span>
+              </span>
+            </div>
           </div>
         </div>`,
       );
