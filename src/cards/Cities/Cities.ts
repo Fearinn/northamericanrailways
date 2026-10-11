@@ -75,10 +75,11 @@ export class Cities extends Cards {
         manager,
         document.getElementById(`nar_railway-${companyId}`),
         {
-          center: false,
           autoPlace: ({ location, locationArg }) => {
             return location === "railway" && locationArg === companyId;
           },
+          center: false,
+          sort: BgaCards.sort("order"),
         },
       );
     }

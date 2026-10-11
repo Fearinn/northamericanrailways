@@ -59,10 +59,11 @@ class Cities extends Cards {
                 .getElementById(`nar_company-${companyId}`)
                 .insertAdjacentHTML("beforeend", `<div id="nar_railway-${companyId}" class="nar_railway"></div>`);
             stocks.railways[companyId] = new BgaCards.LineStock(manager, document.getElementById(`nar_railway-${companyId}`), {
-                center: false,
                 autoPlace: ({ location, locationArg }) => {
                     return location === "railway" && locationArg === companyId;
                 },
+                center: false,
+                sort: BgaCards.sort("order"),
             });
         }
         this.game.managers.cities = manager;
