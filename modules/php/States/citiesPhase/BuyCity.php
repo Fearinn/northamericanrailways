@@ -24,8 +24,8 @@ class BuyCity extends GameState
             $game,
             id: 11,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} may buy a City'),
-            descriptionMyTurn: clienttranslate('${you} may buy a City'),
+            description: clienttranslate('${actplayer} may buy a City for the ${colorLabel} company'),
+            descriptionMyTurn: clienttranslate('${you} may buy a City for the ${colorLabel} company'),
         );
 
         $this->Cities = new Cities($this->game);
@@ -34,10 +34,14 @@ class BuyCity extends GameState
     public function getArgs(int $activePlayerId): array
     {
         $companyId = (int) $this->bga->globals->get(gChosenCompany);
+        $colorLabel = (string) $this->game->COMPANIES[$companyId]["label"];
         $buyableCities = $this->Cities->getBuyableCities($companyId);
 
         return [
             "buyableCities" => $buyableCities,
+            "companyId" => $companyId,
+            "colorLabel" => $colorLabel,
+            "i18n" => ["colorLabel"],
         ];
     }
 
@@ -78,6 +82,7 @@ class BuyCity extends GameState
                 "cost" => $cost,
                 "cityLabel" => $city->getLabel(),
                 "colorLabel" => $city->getColorLabel(),
+                "i18n" => ["cityLabel", "colorLabel"],
             ]
         );
 

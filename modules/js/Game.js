@@ -301,8 +301,19 @@ class BuyCity extends Undo {
         if (!isCurrentPlayerActive) {
             return;
         }
-        const { buyableCities } = args;
+        const { buyableCities, companyId } = args;
         this.restoreButtons(args);
+        const { railways } = this.game.stocks.trains;
+        Object.values(railways).forEach((stock) => {
+            stock.getCards().forEach((train) => {
+                if (train.companyId === companyId) {
+                    return;
+                }
+                stock
+                    .getCardElement(train)
+                    .classList.add("bga-cards_unselectable-card");
+            });
+        });
         const { table } = this.game.stocks.cities;
         Object.values(table).forEach((stock) => {
             stock.setSelectionMode("single", buyableCities);
@@ -316,6 +327,20 @@ class BuyCity extends Undo {
                     this.bga.actions.performAction("actBuyCity", { cityId: id });
                 });
             };
+        });
+    }
+    onLeavingState(args, isCurrentPlayerActive) {
+        super.onLeavingState(args, isCurrentPlayerActive);
+        const { railways } = this.game.stocks.trains;
+        Object.values(railways).forEach((stock) => {
+            stock.getCards().forEach((train) => {
+                if (train.companyId === args.companyId) {
+                    return;
+                }
+                stock
+                    .getCardElement(train)
+                    .classList.remove("bga-cards_unselectable-card");
+            });
         });
     }
     async notif_buyCity(args) {
