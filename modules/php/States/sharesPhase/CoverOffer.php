@@ -68,6 +68,8 @@ class CoverOffer extends GameState
             ]
         );
 
+        $this->bga->playerStats->inc(sOffersCovered, 1, $activePlayerId);
+
         /** @var Share $share */
         $share = $args["chosenShare"];
         $this->Shares->buy($activePlayerId, $share, $offer);
@@ -100,6 +102,7 @@ class CoverOffer extends GameState
             ]
         );
 
+        $this->bga->playerStats->inc(sOffersAccepted, 1, $offeror);
         $this->Shares->buy($offeror, $share, $offer);
         $this->game->togglePhase($offeror, "shares", true);
 

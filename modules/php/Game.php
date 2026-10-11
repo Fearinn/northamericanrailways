@@ -34,6 +34,11 @@ define("gChosenCompany", "gChosenCompany");
 define("gBlockedCompanies", "gBlockedCompanies");
 define("gGameEnding", "gGameEnding");
 define("gCityPurchased", "gCityPurchased");
+define("sMoneySpent", "sMoneySpent");
+define("sSharesBought", "sSharesBought");
+define("sOffersAccepted", "sOffersAccepted");
+define("sOffersCovered", "sOffersCovered");
+define("sCitiesBought", "sCitiesBought");
 
 class Game extends \Bga\GameFramework\Table
 {
@@ -162,6 +167,14 @@ class Game extends \Bga\GameFramework\Table
             gBlockedCompanies,
             array_fill_keys(array_keys($players), [])
         );
+
+        $this->bga->playerStats->init([
+            sMoneySpent,
+            sSharesBought,
+            sOffersAccepted,
+            sOffersCovered,
+            sCitiesBought
+        ], 0);
 
         return ChooseShare::class;
     }

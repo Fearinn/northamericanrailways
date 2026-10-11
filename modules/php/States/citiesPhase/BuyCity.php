@@ -81,6 +81,7 @@ class BuyCity extends GameState
             ]
         );
 
+        $this->bga->playerStats->inc(sCitiesBought, 1, $activePlayerId);
         $this->bga->globals->set(gCityPurchased, true);
         return CityNext::class;
     }

@@ -163,6 +163,8 @@ class Shares
     public function buy(int $playerId, Share $share, int $offer): void
     {
         $this->game->money->inc($playerId, -$offer);
+        $this->game->bga->playerStats->inc(sMoneySpent, $offer, $playerId);
+        $this->game->bga->playerStats->inc(sSharesBought, 1, $playerId);
         Shares::$manager->moveItem($share, ["hand", $playerId]);
 
         $share->chosen = 0;
