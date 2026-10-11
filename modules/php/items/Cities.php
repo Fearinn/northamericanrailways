@@ -85,6 +85,9 @@ class Cities
         ];
     }
 
+    /**
+     * @return Collection<City>
+     */
     public function getBuyableCities(int $companyId): Collection
     {
         /** @var Collection<City> $cities */
@@ -101,6 +104,9 @@ class Cities
         return $cities;
     }
 
+    /**
+     * @return Collection<City>
+     */
     public function getRailwayCities(int $companyId): Collection
     {
         return self::$manager->getItemsByFieldNames([

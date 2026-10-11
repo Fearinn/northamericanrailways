@@ -111,6 +111,9 @@ class Shares
         return $handCounts;
     }
 
+    /**
+     * @return Collection<Share>
+     */
     public function getChoosableShares(): Collection
     {
         /** @var Collection<Share> $shares */
