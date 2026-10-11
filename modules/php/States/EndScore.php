@@ -59,6 +59,26 @@ class EndScore extends \Bga\GameFramework\States\GameState
             }
         }
 
+        $players = $this->game->loadPlayersBasicInfos();
+
+        foreach ($players as $playerId => $player) {
+            $money = $this->game->money->get($playerId);
+            $this->game->playerScore->set($playerId, $money);
+        }
+
+        $playerId = (int) $this->bga->globals->get(gLeader);
+        $turnOrder = [];
+
+        for ($i = 0; $i < count($players); $i++) {
+            $turnOrder[] = $playerId;
+            $playerId = $this->game->getPlayerAfter($playerId);
+        }
+
+        foreach ($turnOrder as $position => $playerId) {
+            $scoreAux = count($turnOrder) - $position;
+            $this->game->playerScoreAux->set($playerId, $scoreAux);
+        }
+
         return ST_END_GAME;
     }
 }
