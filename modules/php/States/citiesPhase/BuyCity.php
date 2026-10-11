@@ -34,7 +34,8 @@ class BuyCity extends GameState
     public function getArgs(int $activePlayerId): array
     {
         $companyId = (int) $this->bga->globals->get(gChosenCompany);
-        $colorLabel = (string) $this->game->COMPANIES[$companyId]["label"];
+        $COMPANY = (array) $this->game->COMPANIES[$companyId];
+        $colorLabel = (string) $COMPANY["colorLabel"];
         $buyableCities = $this->Cities->getBuyableCities($companyId);
 
         return [

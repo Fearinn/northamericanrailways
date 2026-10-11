@@ -106,6 +106,7 @@ class Trains
                 "playerId" => $playerId,
                 "train" => $train,
                 "colorLabel" => $colorLabel,
+                "i18n" => ["colorLabel"],
             ]
         );
     }

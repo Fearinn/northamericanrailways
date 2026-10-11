@@ -178,6 +178,7 @@ class Shares
                 "share" => $share,
                 "offer" => $offer,
                 "colorLabel" => $share->getColorLabel(),
+                "i18n" => ["colorLabel"],
             ]
         );
 
