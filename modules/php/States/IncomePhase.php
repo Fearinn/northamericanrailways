@@ -165,6 +165,7 @@ class IncomePhase extends GameState
         );
 
         $this->bga->globals->set(gLeader, $playerId);
+        $this->Trains->changeLeader($playerId);
         return $playerId;
     }
 }

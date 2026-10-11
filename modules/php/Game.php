@@ -146,9 +146,6 @@ class Game extends \Bga\GameFramework\Table
         $this->reattributeColorsBasedOnPreferences($players, $gameinfos["player_colors"]);
         $this->reloadPlayersBasicInfos();
 
-        $Items = new Items($this);
-        $Items->setup();
-
         $initialMoney = 20 - (count($players) - 3) * 3;
         $this->money->initDb(array_keys($players), $initialMoney);
 
@@ -156,12 +153,15 @@ class Game extends \Bga\GameFramework\Table
             $this->capital[$companyId]->initDb();
         }
 
-        $playerId = $this->activeNextPlayer();
+        $leader = $this->activeNextPlayer();
 
         $this->bga->globals->set(gOfferedCompanies, []);
         $this->bga->globals->set(gGameEnding, false);
         $this->bga->globals->set(gCityPurchased, false);
-        $this->bga->globals->set(gLeader, $playerId);
+        $this->bga->globals->set(gLeader, $leader);
+
+        $Items = new Items($this);
+        $Items->setup($leader);
 
         $this->bga->globals->set(
             gBlockedCompanies,

@@ -13,7 +13,7 @@ class Items
         $this->game = $game;
     }
 
-    public function setup(): void
+    public function setup(int $leader): void
     {
         $Cities = new Cities($this->game);
         $Cities->initDb();
@@ -25,7 +25,7 @@ class Items
 
         $Trains = new Trains($this->game);
         $Trains->initDb();
-        $Trains->setup();
+        $Trains->setup($leader);
     }
 
     public function getDatas(int $currentPlayerId): array

@@ -11,7 +11,7 @@
 }
 
 .nar_directionTrains {
-  width: calc((var(--trainWidth) + 4px) * 5);
+  width: calc((var(--trainWidth) + 4px) * 6);
 
   &:empty {
     display: none !important;

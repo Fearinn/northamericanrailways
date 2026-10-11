@@ -42,9 +42,13 @@ class Trains
         self::$manager->initDb();
     }
 
-    public function setup()
+    public function setup(int $leader): void
     {
-        $trains = [];
+        $trains = [[
+            "location" => "hand",
+            "locationArg" => $leader,
+            "companyId" => 0,
+        ]];
 
         foreach ($this->COMPANIES as $companyId => $COMPANY) {
             $trains[] = [
@@ -107,6 +111,26 @@ class Trains
                 "train" => $train,
                 "colorLabel" => $colorLabel,
                 "i18n" => ["colorLabel"],
+            ]
+        );
+    }
+
+    public function changeLeader(int $playerId): void
+    {
+        /** @var ?Train $train */
+        $train = self::$manager->getItemsByFieldNames([
+            "location" => "hand",
+            "companyId" => 0,
+        ], 1)->first();
+
+        self::$manager->moveItem($train, ["hand", $playerId]);
+
+        $this->bga->notify->all(
+            "changeLeader",
+            "",
+            [
+                "playerId" => $playerId,
+                "train" => $train,
             ]
         );
     }

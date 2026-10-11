@@ -146,6 +146,16 @@ export class State {
       ),
     });
   }
+
+  public async notif_changeLeader(args: {
+    playerId: number;
+    train: TrainCard;
+  }): Promise<void> {
+    const { trains } = this.game.stocks;
+    const { playerId, train } = args;
+
+    await trains.direction[playerId].addCard(train);
+  }
 }
 
 export class Undo extends State {

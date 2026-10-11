@@ -145,6 +145,10 @@ class Trains extends Cards {
             },
             setupFrontDiv: ({ companyId }, element) => {
                 element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`trains/train_${companyId}.png`)})`;
+                if (companyId === 0) {
+                    this.bga.gameui.addTooltip(element.id, _("First player marker"), "");
+                    return;
+                }
                 const { colorLabel } = this.COMPANIES[companyId];
                 this.bga.gameui.addTooltip(element.id, this.bga.gameui.format_string("${colorLabel} company's marker", {
                     colorLabel: _(colorLabel),
@@ -270,6 +274,11 @@ class State {
         await trains.direction[playerId].addCard(train, {
             fromElement: document.getElementById(`nar_companyTrain-${train.companyId}`),
         });
+    }
+    async notif_changeLeader(args) {
+        const { trains } = this.game.stocks;
+        const { playerId, train } = args;
+        await trains.direction[playerId].addCard(train);
     }
 }
 class Undo extends State {
