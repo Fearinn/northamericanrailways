@@ -81,10 +81,10 @@ class IncomePhase extends GameState
 
             $this->notify->all(
                 "message",
-                clienttranslate('The ${colorLabel} company has a railway value of $${railwayValue}'),
+                clienttranslate('The ${colorLabel} company has a railway value of $${income}'),
                 [
                     "colorLabel" => $colorLabel,
-                    "railwayValue" => $railwayValue,
+                    "income" => $railwayValue,
                     "totalShares" => $totalShares,
                 ]
             );

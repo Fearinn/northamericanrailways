@@ -75,9 +75,9 @@ class BuyCity extends GameState
             [
                 "playerId" => $activePlayerId,
                 "city" => $city,
+                "cost" => $cost,
                 "cityLabel" => $city->getLabel(),
                 "colorLabel" => $city->getColorLabel(),
-                "cost" => $cost,
             ]
         );
 

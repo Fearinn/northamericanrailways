@@ -624,6 +624,22 @@ class Game {
             return Number(key);
         });
     }
+    bgaFormatText(log, args) {
+        try {
+            Object.keys(args).forEach((key) => {
+                if (["offer", "cost", "income"].includes(key)) {
+                    args[key] = `<span style="font-weight: bold;">${args[key]}</span>`;
+                }
+                if (key === "colorLabel") {
+                    args.colorLabel = `<span class="nar_colorLog" style="color: ${args.colorLabel};">${_(args.colorLabel)}</span>`;
+                }
+            });
+        }
+        catch (error) {
+            console.error(error);
+        }
+        return { log, args };
+    }
 }
 
 export { Game };

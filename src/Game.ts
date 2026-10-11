@@ -211,6 +211,27 @@ export class Game {
       return Number(key);
     });
   }
+
+  public bgaFormatText(
+    log: string,
+    args: Record<string, any>,
+  ): { log: string; args: Record<string, any> } {
+    try {
+      Object.keys(args).forEach((key) => {
+        if (["offer", "cost", "income"].includes(key)) {
+          args[key] = `<span style="font-weight: bold;">${args[key]}</span>`;
+        }
+
+        if (key === "colorLabel") {
+          args.colorLabel = `<span class="nar_colorLog" style="color: ${args.colorLabel};">${_(args.colorLabel)}</span>`;
+        }
+      });
+    } catch (error) {
+      console.error(error);
+    }
+
+    return { log, args };
+  }
 }
 
 export interface NAR_Player extends Player {
