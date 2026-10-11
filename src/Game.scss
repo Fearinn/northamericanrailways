@@ -10,6 +10,12 @@
 
 @use "cards/cards.scss";
 
+html {
+  background-image: url("img/banner.jpg");
+  background-size: cover;
+  background-attachment: fixed;
+}
+
 #bga-zoom-wrapper {
   direction: ltr;
 }
