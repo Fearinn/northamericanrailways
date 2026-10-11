@@ -24,6 +24,11 @@ class CityEnd extends GameState
     public function onEnteringState(int $activePlayerId): string
     {
         $this->game->giveExtraTime($activePlayerId);
+
+        if (!$this->bga->globals->get(gCityPurchased)) {
+            $this->bga->globals->set(gGameEnding, true);
+        }
+
         $players = $this->game->loadPlayersBasicInfos();
 
         $this->bga->globals->set(
@@ -35,6 +40,7 @@ class CityEnd extends GameState
             $this->game->togglePhase($playerId, "cities", false);
         }
 
+        $this->bga->globals->set(gCityPurchased, false);
         return IncomePhase::class;
     }
 }

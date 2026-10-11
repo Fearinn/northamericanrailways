@@ -6,8 +6,9 @@ namespace Bga\Games\NorthAmericanRailways\States\sharesPhase;
 
 use Bga\GameFramework\StateType;
 use Bga\Games\NorthAmericanRailways\Game;
+use Bga\Games\NorthAmericanRailways\items\Cities;
+use Bga\Games\NorthAmericanRailways\items\Shares;
 use Bga\Games\NorthAmericanRailways\States\citiesPhase\ChooseCompany;
-use Bga\Games\NorthAmericanRailways\States\sharesPhase\ChooseShare;
 
 class ShareEnd extends \Bga\GameFramework\States\GameState
 {
@@ -25,6 +26,13 @@ class ShareEnd extends \Bga\GameFramework\States\GameState
     public function onEnteringState(): string
     {
         $players = $this->game->loadPlayersBasicInfos();
+
+        if (
+            Shares::$manager->countItemsInLocation("table") < count($players)
+            || Cities::$manager->countItemsInLocation("table") <= 5
+        ) {
+            $this->bga->globals->set(gGameEnding, true);
+        }
 
         foreach ($players as $playerId => $player) {
             $this->game->togglePhase($playerId, "shares", false);

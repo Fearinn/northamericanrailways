@@ -11,6 +11,7 @@ use Bga\Games\NorthAmericanRailways\items\Cities;
 use Bga\Games\NorthAmericanRailways\items\Shares;
 use Bga\Games\NorthAmericanRailways\items\Trains;
 use Bga\Games\NorthAmericanRailways\States\sharesPhase\ChooseShare;
+use Bga\Games\NorthAmericanRailways\States\EndScore;
 
 class IncomePhase extends GameState
 {
@@ -34,13 +35,19 @@ class IncomePhase extends GameState
 
     public function onEnteringState(): string
     {
-        $this->distributeIncome();
+        $isFinal = (bool) $this->bga->globals->get(gGameEnding);
+        $this->distributeIncome($isFinal);
+
+        if ($isFinal) {
+            return EndScore::class;
+        }
+
         $playerId = $this->changeLeader();
         $this->gamestate->changeActivePlayer($playerId);
         return ChooseShare::class;
     }
 
-    private function distributeIncome(): void
+    protected function distributeIncome(bool $isFinal): void
     {
         $handCounts = $this->Shares->getHandCounts();
 
@@ -95,7 +102,7 @@ class IncomePhase extends GameState
 
                 $this->notify->all(
                     "message",
-                    clienttranslate('${player_name} receives $${income} income from ${shareCount} share(s) of the ${colorLabel} company'),
+                    clienttranslate('${player_name} receives $${income} income from ${shareCount} share(s) (${colorLabel} company)'),
                     [
                         "playerId" => $playerId,
                         "income" => $income,
@@ -110,21 +117,34 @@ class IncomePhase extends GameState
             if ($remainder > 0) {
                 $director = $this->Trains->getDirector($companyId);
 
-                $this->game->money->inc($director, 1);
-                $capital = $remainder - 1;
+                $directorIncome = $isFinal ? intdiv($remainder + 1, 2) : 1;
+                $this->game->money->inc($director, $directorIncome);
+                $capital = $remainder - $directorIncome;
 
                 if ($capital > 0) {
                     $this->game->capital[$companyId]->inc($capital);
                 }
 
-                $this->notify->all(
-                    "message",
-                    clienttranslate('${player_name} receives a $1 Director bonus from the ${colorLabel} company'),
-                    [
-                        "playerId" => $director,
-                        "colorLabel" => $colorLabel,
-                    ]
-                );
+                if ($isFinal) {
+                    $this->notify->all(
+                        "message",
+                        clienttranslate('${player_name} receives $${income} from the remainder of the ${colorLabel} company (final income)'),
+                        [
+                            "playerId" => $director,
+                            "income" => $directorIncome,
+                            "colorLabel" => $colorLabel,
+                        ]
+                    );
+                } else {
+                    $this->notify->all(
+                        "message",
+                        clienttranslate('${player_name} receives a $1 Director bonus from the ${colorLabel} company'),
+                        [
+                            "playerId" => $director,
+                            "colorLabel" => $colorLabel,
+                        ]
+                    );
+                }
 
                 $this->notify->all("simplePause", "", ["time" => 500]);
             }

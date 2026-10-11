@@ -60,8 +60,10 @@ class BuyCity extends GameState
         $cost = $city->getCost();
         $this->game->capital[$companyId]->inc(-$cost);
         Cities::$manager->moveItem($city, ["railway", $companyId]);
+
         $city->location = "railway";
         $city->locationArg = $companyId;
+
 
         $blockedCompanies = (array) $this->bga->globals->get(gBlockedCompanies);
         $blockedCompanies[$activePlayerId][] = $companyId;
@@ -79,6 +81,7 @@ class BuyCity extends GameState
             ]
         );
 
+        $this->bga->globals->set(gCityPurchased, true);
         return CityNext::class;
     }
 
