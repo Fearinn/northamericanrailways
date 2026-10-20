@@ -50,7 +50,7 @@ class BuyCity extends GameState
     public function actBuyCity(
         int $activePlayerId,
         array $args,
-        #[IntParam(min: 1, max: 36)] int $cityId
+        #[IntParam(min: 1, max: 41)] int $cityId
     ): string {
         $buyableCities = $args["buyableCities"];
 
