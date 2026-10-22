@@ -110,6 +110,7 @@ class ChooseShare extends GameState
             $this->Shares->buy($activePlayerId, $share, 10);
             $this->game->capital[$share->companyId]->inc(5);
             $this->game->togglePhase($activePlayerId, "shares", true);
+            return ShareNext::class;
         }
 
         $share->chosen = 1;
