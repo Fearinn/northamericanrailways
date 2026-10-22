@@ -103,8 +103,11 @@ class CoverOffer extends GameState
         );
 
         $this->bga->playerStats->inc(sOffersAccepted, 1, $offeror);
-        $this->Shares->buy($offeror, $share, $offer);
         $this->game->togglePhase($offeror, "shares", true);
+
+        $this->Shares->buy($offeror, $share, $offer);
+        $capital = (int) ceil($offer / 2);
+        $this->game->capital[$share->companyId]->inc($capital);
 
         return ShareNext::class;
     }
