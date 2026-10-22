@@ -118,27 +118,31 @@ export class Game {
       };
     });
 
-    const playerId = this.bga.players.getCurrentPlayerId();
-    const { money } = this.bga.players.getCurrentPlayer();
+    const isSpectator = this.bga.players.isCurrentPlayerSpectator();
 
-    document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML(
-      "afterbegin",
-      /* html */
-      `<div id="nar_money" class="nar_money">
+    if (!isSpectator) {
+      const playerId = this.bga.players.getCurrentPlayerId();
+      const { money } = this.bga.players.getCurrentPlayer();
+
+      document.getElementById(`nar_playerPanel-${playerId}`).insertAdjacentHTML(
+        "afterbegin",
+        /* html */
+        `<div id="nar_money" class="nar_money">
         <span id="nar_moneyCounter" class="nar_moneyCounter">
           $<span id="nar_moneyCount" class="nar_moneyCount"></span>
         </span>
       </div>`,
-    );
+      );
 
-    this.bga.gameui.addTooltip("nar_money", _("money"), "");
-    this.counters.money = new ebg.counter();
+      this.bga.gameui.addTooltip("nar_money", _("money"), "");
+      this.counters.money = new ebg.counter();
 
-    this.counters.money.create(`nar_moneyCount`, {
-      value: money,
-      playerCounter: "money",
-      playerId,
-    });
+      this.counters.money.create(`nar_moneyCount`, {
+        value: money,
+        playerCounter: "money",
+        playerId,
+      });
+    }
 
     this.bga.gameArea.getElement().insertAdjacentHTML(
       "beforeend",
