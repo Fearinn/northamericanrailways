@@ -24,8 +24,8 @@ class CoverOffer extends GameState
             $game,
             id: 4,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} may cover the $${offer} offer for the Share'),
-            descriptionMyTurn: clienttranslate('${you} may cover the $${offer} offer for the Share'),
+            description: clienttranslate('${actplayer} may cover ${player_name}&apos;s $${offer} offer for a ${colorLabel} Share'),
+            descriptionMyTurn: clienttranslate('${you} may cover ${player_name}&apos;s $${offer} for a ${colorLabel} Share'),
         );
 
         $this->Shares = new Shares($this->game);
@@ -36,12 +36,17 @@ class CoverOffer extends GameState
         $chosenShare = $this->Shares->getChosen();
         $offer = $this->bga->globals->get(gOffer);
         $offeror = $this->bga->globals->get(gOfferor);
+        $canCoverOffer = $offer <= $this->game->money->get($activePlayerId);
 
         return [
+            "i18n" => ["colorLabel"],
+            "playerId" => $offeror,
+            "player_name" => $this->game->getPlayerNameById($offeror),
             "chosenShare" => $chosenShare,
             "offer" => $offer,
             "offeror" => $offeror,
-            "canCoverOffer" => $offer <= $this->game->money->get($activePlayerId),
+            "canCoverOffer" => $canCoverOffer,
+            "colorLabel" => $chosenShare->getColorLabel(),
         ];
     }
 

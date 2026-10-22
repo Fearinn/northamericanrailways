@@ -10,8 +10,8 @@ use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\NorthAmericanRailways\Game;
+use Bga\Games\NorthAmericanRailways\items\Share;
 use Bga\Games\NorthAmericanRailways\items\Shares;
-use Bga\Games\NorthAmericanRailways\States\sharesPhase\ShareNext;
 
 class Offer extends GameState
 {
@@ -56,16 +56,32 @@ class Offer extends GameState
             throw new VisibleSystemException(ErrorMessage . "1");
         }
 
+        /** @var Share $share */
         $share = $args["chosenShare"];
         $director = $this->Shares->getDirector($share->companyId);
 
         $offeredCompanies = $this->bga->globals->get(gOfferedCompanies);
         $offeredCompanies[] = $share->companyId;
-        $this->bga->globals->set(gOfferedCompanies, array_unique($offeredCompanies));
+
+        $this->bga->globals->set(
+            gOfferedCompanies,
+            array_unique($offeredCompanies)
+        );
 
         if ($director) {
             $this->bga->globals->set(gOffer, $offer);
             $this->bga->globals->set(gOfferor, $activePlayerId);
+
+            $this->bga->notify->all(
+                "message",
+                clienttranslate('${player_name} offers $${offer} for a ${colorLabel} Share'),
+                [
+                    "playerId" => $activePlayerId,
+                    "offer" => $offer,
+                    "colorLabel" => $share->getColorLabel(),
+                ]
+            );
+
             $this->gamestate->changeActivePlayer($director);
             return CoverOffer::class;
         }
