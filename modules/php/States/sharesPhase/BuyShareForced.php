@@ -34,7 +34,7 @@ class BuyShareForced extends GameState
 
     public function getArgs(int $activePlayerId): array
     {
-        $choosableShares = $this->Shares->getChoosableShares();
+        $choosableShares = $this->Shares->getChoosableShares($activePlayerId);
 
         return [
             "choosableShares" => $choosableShares,

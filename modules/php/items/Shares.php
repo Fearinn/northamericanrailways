@@ -114,7 +114,7 @@ class Shares
     /**
      * @return Collection<Share>
      */
-    public function getChoosableShares(): Collection
+    public function getChoosableShares(int $playerId): Collection
     {
         /** @var Collection<Share> $shares */
         $shares = self::$manager->getItemsByFieldNames([
@@ -124,8 +124,11 @@ class Shares
 
         $offeredCompanies = $this->bga->globals->get(gOfferedCompanies);
 
-        $shares = $shares->filter(function ($share) use ($offeredCompanies) {
-            return !in_array($share->companyId, $offeredCompanies);
+        $shares = $shares->filter(function ($share) use ($offeredCompanies, $playerId) {
+            $canAfford = !($this->game->money->get($playerId) < 10 &&
+                $this->getDirector($share->companyId) === $playerId);
+
+            return $canAfford && !in_array($share->companyId, $offeredCompanies);
         });
 
         return $shares;
@@ -136,7 +139,6 @@ class Shares
         $share = self::$manager->getItemsByFieldName("chosen", 1)->first();
         return $share;
     }
-
 
     public function getDirector(int $companyId): ?int
     {
