@@ -23,6 +23,7 @@ namespace Bga\Games\NorthAmericanRailways;
 use Bga\GameFramework\Components\Counters\CounterVisibility;
 use Bga\GameFramework\Components\Counters\PlayerCounter;
 use Bga\Games\NorthAmericanRailways\items\Items;
+use Bga\Games\NorthAmericanRailways\items\Shares;
 use Bga\Games\NorthAmericanRailways\States\sharesPhase\ChooseShare;
 
 define("ErrorMessage", "Unexpected error. Please open a bug report: code ");
@@ -92,9 +93,12 @@ class Game extends \Bga\GameFramework\Table
         $this->bga->notify->alwaysMergePrivate();
     }
 
-    public function getGameProgression()
+    public function getGameProgression(): int
     {
-        return 0;
+        Shares::init($this);
+        $shareCount = Shares::$manager->countItemsInLocation("table");
+
+        return (int) ceil(99 * (1 - $shareCount / 28));
     }
 
     public function upgradeTableDb($from_version) {}
