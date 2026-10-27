@@ -39,7 +39,7 @@ class ChooseShare extends GameState
         $money = $this->game->money->get($activePlayerId);
         $noMoney = $money === 0;
 
-        $isDirectorOfAll = $choosableShares->every(
+        $isDirectorOfAll = !$choosableShares->isEmpty() && $choosableShares->every(
             function ($share) use ($activePlayerId) {
                 return $this->Shares->getDirector($share->companyId) === $activePlayerId;
             }
