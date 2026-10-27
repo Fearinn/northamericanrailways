@@ -25,8 +25,8 @@ class ChooseCompany extends GameState
             $game,
             id: 10,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} may choose a Company to a buy City to'),
-            descriptionMyTurn: clienttranslate('${you} may choose a Company to a buy City to'),
+            description: clienttranslate('${actplayer} may choose a Company to a buy City for'),
+            descriptionMyTurn: clienttranslate('${you} may choose a Company to a buy City for'),
         );
 
         $this->Shares = new Shares($this->game);
