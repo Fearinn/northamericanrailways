@@ -24,8 +24,8 @@ class ChooseShare extends GameState
             $game,
             id: 2,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} may choose a Share'),
-            descriptionMyTurn: clienttranslate('${you} may choose a Share'),
+            description: clienttranslate('Shares phase: ${actplayer} may choose a Share'),
+            descriptionMyTurn: clienttranslate('Shares phase: ${you} may choose a Share'),
         );
 
         $this->Shares = new Shares($this->game);

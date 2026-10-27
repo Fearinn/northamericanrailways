@@ -24,8 +24,8 @@ class BuyCity extends GameState
             $game,
             id: 11,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} may buy a City for the ${colorLabel} company'),
-            descriptionMyTurn: clienttranslate('${you} may buy a City for the ${colorLabel} company'),
+            description: clienttranslate('Cities phase: ${actplayer} may buy a City for the ${colorLabel} company'),
+            descriptionMyTurn: clienttranslate('Cities phase: ${you} may buy a City for the ${colorLabel} company'),
         );
 
         $this->Cities = new Cities($this->game);

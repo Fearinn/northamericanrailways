@@ -25,8 +25,8 @@ class BuyShareForced extends GameState
             $game,
             id: 7,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} must buy a Share for all his money'),
-            descriptionMyTurn: clienttranslate('${you} must buy a Share for all your money'),
+            description: clienttranslate('Shares phase: ${actplayer} must buy a Share for all his money'),
+            descriptionMyTurn: clienttranslate('Shares phase: ${you} must buy a Share for all your money'),
         );
 
         $this->Shares = new Shares($this->game);

@@ -24,8 +24,8 @@ class Offer extends GameState
             $game,
             id: 3,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} may make an offer for the Share'),
-            descriptionMyTurn: clienttranslate('${you} may make an offer for the Share'),
+            description: clienttranslate('Shares phase: ${actplayer} may make an offer for the Share'),
+            descriptionMyTurn: clienttranslate('Shares phase: ${you} may make an offer for the Share'),
         );
 
         $this->Shares = new Shares($this->game);

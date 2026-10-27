@@ -26,6 +26,7 @@ class IncomePhase extends GameState
             $game,
             id: 14,
             type: StateType::GAME,
+            description: clienttranslate('Income phase...'),
         );
 
         $this->Cities = new Cities($this->game);
