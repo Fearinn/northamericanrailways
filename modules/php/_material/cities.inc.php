@@ -23,7 +23,7 @@ $this->CITIES = [
         "label" => clienttranslate("Boston"),
         "cost" => 4,
         "income" => 3,
-        "route" => 0,
+        "route" => 1,
     ],
     4 => [
         "label" => clienttranslate("Buffalo"),
@@ -47,13 +47,13 @@ $this->CITIES = [
         "label" => clienttranslate("Dallas"),
         "cost" => 4,
         "income" => 0,
-        "route" => 0,
+        "route" => 2,
     ],
     8 => [
         "label" => clienttranslate("Denver"),
         "cost" => 4,
         "income" => 1,
-        "route" => 0,
+        "route" => 2,
     ],
     9 => [
         "label" => clienttranslate("Houston"),
