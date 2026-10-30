@@ -13,6 +13,8 @@ export class ChooseCompany extends State {
       return;
     }
 
+    this.restoreButtons(args);
+
     const { choosableCompanies } = args;
     const { trains } = this.game.stocks;
 
@@ -29,6 +31,21 @@ export class ChooseCompany extends State {
         this.bga.actions.performAction("actChooseCompany", { companyId });
       };
     }
+  }
+
+  protected restoreButtons(args: Args): void {
+    super.restoreButtons(args);
+
+    this.bga.statusBar.addActionButton(
+      _("skip"),
+      () => {
+        this.bga.actions.performAction("actSkip");
+      },
+      {
+        color: "alert",
+        confirm: _("You will not be able to buy any City this round"),
+      },
+    );
   }
 }
 

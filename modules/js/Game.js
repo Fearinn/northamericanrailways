@@ -371,6 +371,7 @@ class ChooseCompany extends State {
         if (!isCurrentPlayerActive) {
             return;
         }
+        this.restoreButtons(args);
         const { choosableCompanies } = args;
         const { trains } = this.game.stocks;
         for (let companyId = 1; companyId <= 5; companyId++) {
@@ -381,6 +382,15 @@ class ChooseCompany extends State {
                 this.bga.actions.performAction("actChooseCompany", { companyId });
             };
         }
+    }
+    restoreButtons(args) {
+        super.restoreButtons(args);
+        this.bga.statusBar.addActionButton(_("skip"), () => {
+            this.bga.actions.performAction("actSkip");
+        }, {
+            color: "alert",
+            confirm: _("You will not be able to buy any City this round"),
+        });
     }
 }
 let Args$4 = class Args {
