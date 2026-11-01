@@ -37,7 +37,8 @@ class IncomePhase extends GameState
     public function onEnteringState(): string
     {
         $isFinal = (bool) $this->bga->globals->get(gGameEnding);
-        $this->distributeIncome($isFinal);
+        $incomeByPlayer = $this->distributeIncome($isFinal);
+        $this->showIncomeTable($incomeByPlayer, $isFinal);
 
         if ($isFinal) {
             return EndScore::class;
@@ -48,9 +49,17 @@ class IncomePhase extends GameState
         return ChooseShare::class;
     }
 
-    protected function distributeIncome(bool $isFinal): void
+    protected function distributeIncome(bool $isFinal): array
     {
         $handCounts = $this->Shares->getHandCounts();
+        $incomeByPlayer = [];
+
+        foreach ($handCounts as $playerId => $_) {
+            $incomeByPlayer[$playerId] = array_fill_keys(
+                array_keys($this->game->COMPANIES),
+                0
+            );
+        }
 
         foreach ($this->game->COMPANIES as $companyId => $company) {
             $colorLabel = $company["colorLabel"];
@@ -100,6 +109,7 @@ class IncomePhase extends GameState
                 }
 
                 $this->game->money->inc($playerId, $income);
+                $incomeByPlayer[$playerId][$companyId] += $income;
 
                 $this->notify->all(
                     "message",
@@ -120,6 +130,7 @@ class IncomePhase extends GameState
 
                 $directorIncome = $isFinal ? intdiv($remainder + 1, 2) : 1;
                 $this->game->money->inc($director, $directorIncome);
+                $incomeByPlayer[$director][$companyId] += $directorIncome;
                 $capital = $remainder - $directorIncome;
 
                 if ($capital > 0) {
@@ -150,6 +161,90 @@ class IncomePhase extends GameState
                 $this->notify->all("simplePause", "", ["time" => 500]);
             }
         }
+
+        return $incomeByPlayer;
+    }
+
+    private function showIncomeTable(array $incomeByPlayer, bool $isFinal): void
+    {
+        $players = $this->game->loadPlayersBasicInfos();
+        $table = [[""]];
+
+        foreach ($players as $player) {
+            $table[0][] = [
+                "str" => '${player_name}',
+                "args" => ["player_name" => $player["player_name"]],
+                "type" => "header",
+            ];
+        }
+
+        $playerTotals = array_fill_keys(array_keys($players), 0);
+
+        foreach ($this->game->COMPANIES as $companyId => $company) {
+            $tableRow = [[
+                "str" => clienttranslate('${colorLabel} company'),
+                "args" => [
+                    "colorLabel" => $company["colorLabel"],
+                    "i18n" => ["colorLabel"],
+                ],
+                "type" => "header",
+            ]];
+
+            foreach ($players as $playerId => $_) {
+                $income = $incomeByPlayer[$playerId][$companyId] ?? 0;
+                $playerTotals[$playerId] += $income;
+                $tableRow[] = "$" . $income;
+            }
+
+            $table[] = $tableRow;
+        }
+
+        if ($isFinal) {
+            $handCounts = $this->Shares->getHandCounts();
+            $routeBonuses = array_fill_keys(array_keys($players), 0);
+
+            foreach ($this->game->COMPANIES as $companyId => $_company) {
+                $routeSymbols = 0;
+
+                foreach ($this->Cities->getRailwayCities($companyId) as $city) {
+                    $routeSymbols += $city->getRoute();
+                }
+
+                foreach ($players as $playerId => $_) {
+                    $routeBonuses[$playerId] +=
+                        $routeSymbols * $handCounts[$playerId][$companyId];
+                }
+            }
+
+            $routeBonusRow = [clienttranslate("Route bonus")];
+
+            foreach ($players as $playerId => $_) {
+                $routeBonus = $routeBonuses[$playerId];
+                $playerTotals[$playerId] += $routeBonus;
+                $routeBonusRow[] = "$" . $routeBonus;
+            }
+
+            $table[] = $routeBonusRow;
+        }
+
+        $totalRow = [clienttranslate("Total")];
+
+        foreach ($players as $playerId => $_) {
+            $totalRow[] = "$" . $playerTotals[$playerId];
+        }
+
+        $table[] = $totalRow;
+
+        $this->notify->all(
+            "tableWindow",
+            "",
+            [
+                "id" => "incomePhase",
+                "title" => clienttranslate("Income phase"),
+                "table" => $table,
+                "closing" => clienttranslate("close"),
+            ]
+        );
     }
 
     private function changeLeader(): int
