@@ -87,6 +87,15 @@ class BuyCity extends GameState
             ]
         );
 
+        $this->bga->notify->all(
+            "updateIncome",
+            "",
+            [
+                "companyId" => $companyId,
+                "income" => $this->Cities->getRailwayIncome($companyId),
+            ]
+        );
+
         $this->bga->playerStats->inc(sCitiesBought, 1, $activePlayerId);
         $this->bga->globals->set(gCityPurchased, true);
         return CityNext::class;

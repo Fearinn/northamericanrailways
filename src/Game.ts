@@ -61,7 +61,7 @@ export class Game {
   }
 
   private insertBaseHTML() {
-    const { players, COMPANIES, shares, capital } = this.gamedatas;
+    const { players, COMPANIES, shares, capital, cities } = this.gamedatas;
 
     document.getElementById("gotonexttable_wrap").insertAdjacentHTML(
       "afterend",
@@ -159,6 +159,7 @@ export class Game {
     );
 
     this.counters.capital = {};
+    this.counters.income = {};
 
     for (let companyId = 1; companyId <= 5; companyId++) {
       document.getElementById("nar_companies").insertAdjacentHTML(
@@ -173,6 +174,14 @@ export class Game {
               </span>
             </div>
           </div>
+          <div id="nar_railwayArea-${companyId}" class="nar_railwayArea">
+            <div id="nar_income-${companyId}" class="nar_income">
+              <span class="nar_incomeCounter">
+                $<span id="nar_incomeCount-${companyId}" class="nar_incomeCount"></span>
+              </span>
+            </div>
+            <div id="nar_railway-${companyId}" class="nar_railway"></div>
+          </div>
         </div>`,
       );
 
@@ -186,6 +195,14 @@ export class Game {
         "",
       );
 
+      this.bga.gameui.addTooltip(
+        `nar_income-${companyId}`,
+        this.bga.gameui.format_string("${colorLabel} company's income", {
+          colorLabel: _(colorLabel),
+        }),
+        "",
+      );
+
       const counter = new ebg.counter();
 
       counter.create(`nar_capitalCount-${companyId}`, {
@@ -194,6 +211,12 @@ export class Game {
       });
 
       this.counters.capital[companyId] = counter;
+
+      const incomeCounter = new ebg.counter();
+      incomeCounter.create(`nar_incomeCount-${companyId}`, {
+        value: cities.income[companyId],
+      });
+      this.counters.income[companyId] = incomeCounter;
     }
   }
 
@@ -259,4 +282,5 @@ interface Counters {
   money?: Counter;
   shares?: Record<number, Record<number, Counter>>;
   capital?: Record<number, Counter>;
+  income?: Record<number, Counter>;
 }

@@ -118,7 +118,7 @@ $this->CITIES = [
     19 => [
         "label" => clienttranslate("Ohio"),
         "cost" => 3,
-        "income" => 2,
+        "income" => 1,
         "route" => 1,
     ],
     20 => [

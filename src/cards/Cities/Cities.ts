@@ -64,13 +64,6 @@ export class Cities extends Cards {
     }
 
     for (let companyId = 1; companyId <= 5; companyId++) {
-      document
-        .getElementById(`nar_company-${companyId}`)
-        .insertAdjacentHTML(
-          "beforeend",
-          `<div id="nar_railway-${companyId}" class="nar_railway"></div>`,
-        );
-
       stocks.railways[companyId] = new BgaCards.LineStock(
         manager,
         document.getElementById(`nar_railway-${companyId}`),
@@ -117,5 +110,6 @@ interface CITY {
 
 export interface CityDatas {
   publicCities: Record<number | string, CityCard>;
+  income: Record<number, number>;
   CITIES: Record<number, CITY>;
 }

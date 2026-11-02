@@ -133,6 +133,13 @@ export class State {
     counter.incValue(1);
   }
 
+  public notif_updateIncome(args: {
+    companyId: number;
+    income: number;
+  }): void {
+    this.game.counters.income[args.companyId].toValue(args.income);
+  }
+
   public async notif_updateDirector(args: {
     playerId: number;
     train: TrainCard;

@@ -78,11 +78,28 @@ class Cities
     public function getDatas(int $currentPlayerId): array
     {
         $publicCities = self::$manager->getItemsByFieldName("location", ["table", "railway"]);
+        $income = [];
+
+        foreach ($this->COMPANIES as $companyId => $COMPANY) {
+            $income[$companyId] = $this->getRailwayIncome($companyId);
+        }
 
         return [
             "publicCities" => $publicCities,
+            "income" => $income,
             "CITIES" => $this->CITIES,
         ];
+    }
+
+    public function getRailwayIncome(int $companyId): int
+    {
+        $income = 0;
+
+        foreach ($this->getRailwayCities($companyId) as $city) {
+            $income += $city->getIncome();
+        }
+
+        return $income;
     }
 
     /**

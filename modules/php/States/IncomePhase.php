@@ -63,11 +63,7 @@ class IncomePhase extends GameState
 
         foreach ($this->game->COMPANIES as $companyId => $company) {
             $colorLabel = $company["colorLabel"];
-            $railwayValue = 0;
-
-            foreach ($this->Cities->getRailwayCities($companyId) as $city) {
-                $railwayValue += $city->getIncome();
-            }
+            $railwayValue = $this->Cities->getRailwayIncome($companyId);
 
             $shareCounts = [];
             $totalShares = 0;

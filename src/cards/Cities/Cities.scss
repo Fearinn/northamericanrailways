@@ -1,9 +1,41 @@
 :root {
   --nar-cityWidth: 145.6px;
+  --nar-cityHeight: 100px;
 }
 
 .nar_cityTable {
   display: flex;
   gap: 8px;
   width: calc(var(--nar-cityWidth) * 4 + 8px * 3);
+}
+
+.nar_railwayArea {
+  position: relative;
+}
+
+.nar_income {
+  position: absolute;
+  top: calc(var(--nar-cityHeight) * 0.8);
+  left: calc(var(--nar-cityWidth) * 0.15);
+  transform: translate(-50%, -50%);
+  height: calc(var(--nar-cityWidth) / 6);
+  width: calc(var(--nar-cityWidth) / 4);
+  border: 2px solid #6b5425;
+  background-color: #f0d98a;
+  box-shadow: 1px 1px 3px black;
+  z-index: 1;
+
+  &Counter {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #3b2b0b;
+    font-size: 15px;
+    text-shadow: none;
+  }
+
+  &Count {
+    font-size: 20px;
+  }
 }
