@@ -1,8 +1,8 @@
 import { CityCard } from "../../cards/Cities/Cities";
 import { Game } from "../../Game";
-import { Undo } from "../State";
+import { Undoable } from "../State";
 
-export class BuyCity extends Undo {
+export class BuyCity extends Undoable {
   constructor(game: Game) {
     super(game);
   }

@@ -158,7 +158,7 @@ export class State {
   }
 }
 
-export class Undo extends State {
+export class Undoable extends State {
   constructor(game: Game) {
     super(game);
   }

@@ -286,7 +286,7 @@ class State {
         await trains.direction[playerId].addCard(train);
     }
 }
-class Undo extends State {
+class Undoable extends State {
     constructor(game) {
         super(game);
     }
@@ -306,7 +306,7 @@ class Undo extends State {
     }
 }
 
-class BuyCity extends Undo {
+class BuyCity extends Undoable {
     constructor(game) {
         super(game);
     }
@@ -503,7 +503,7 @@ class CoverOffer extends State {
 let Args$1 = class Args {
 };
 
-class Offer extends Undo {
+class Offer extends Undoable {
     constructor(game) {
         super(game);
     }

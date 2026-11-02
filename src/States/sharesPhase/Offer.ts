@@ -1,8 +1,8 @@
 import { ShareCard } from "../../cards/Shares/Shares";
 import { Game } from "../../Game";
-import { Undo } from "../State";
+import { Undoable } from "../State";
 
-export class Offer extends Undo {
+export class Offer extends Undoable {
   constructor(game: Game) {
     super(game);
   }
