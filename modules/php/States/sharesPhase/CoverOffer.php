@@ -39,7 +39,6 @@ class CoverOffer extends GameState
         $canCoverOffer = $offer <= $this->game->money->get($activePlayerId);
 
         return [
-            "i18n" => ["colorLabel"],
             "playerId" => $offeror,
             "player_name" => $this->game->getPlayerNameById($offeror),
             "chosenShare" => $chosenShare,
@@ -47,6 +46,7 @@ class CoverOffer extends GameState
             "offeror" => $offeror,
             "canCoverOffer" => $canCoverOffer,
             "colorLabel" => $chosenShare->getColorLabel(),
+            "i18n" => ["colorLabel"],
         ];
     }
 

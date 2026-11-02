@@ -90,6 +90,10 @@ class Shares extends Cards {
             selectableCardStyle: {
                 outlineSize: 0,
             },
+            selectedCardStyle: {
+                outlineSize: 3,
+                outlineColor: "darkorchid",
+            },
             isCardVisible: ({ companyId }) => {
                 return companyId !== undefined;
             },
@@ -514,6 +518,8 @@ class Offer extends Undo {
         document
             .getElementById(`nar_share-${chosenShare.id}`)
             .classList.add("nar_share-chosen");
+        console.log(document
+            .getElementById(`nar_share-${chosenShare.id}`));
         this.bga.statusBar.addActionButton(_("confirm"), () => {
             const inputElement = document.getElementById("nar_offerInput");
             const offer = Number(inputElement.textContent.split("$")[1]);

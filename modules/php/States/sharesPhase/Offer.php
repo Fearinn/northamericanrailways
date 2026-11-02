@@ -24,8 +24,8 @@ class Offer extends GameState
             $game,
             id: 3,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('Shares phase: ${actplayer} may make an offer for the Share'),
-            descriptionMyTurn: clienttranslate('Shares phase: ${you} may make an offer for the Share'),
+            description: clienttranslate('Shares phase: ${actplayer} may make an offer for the ${colorLabel} Share'),
+            descriptionMyTurn: clienttranslate('Shares phase: ${you} may make an offer for the ${colorLabel} Share'),
         );
 
         $this->Shares = new Shares($this->game);
@@ -38,6 +38,8 @@ class Offer extends GameState
 
         return [
             "chosenShare" => $chosenShare,
+            "colorLabel" => $chosenShare->getColorLabel(),
+            "i18n" => ["colorLabel"],
             "_private" => [
                 "active" => [
                     "maxOffer" => $maxOffer,

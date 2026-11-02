@@ -22,6 +22,9 @@ export class Offer extends Undo {
       .getElementById(`nar_share-${chosenShare.id}`)
       .classList.add("nar_share-chosen");
 
+    console.log(document
+      .getElementById(`nar_share-${chosenShare.id}`));
+
     this.bga.statusBar.addActionButton(_("confirm"), () => {
       const inputElement = document.getElementById("nar_offerInput");
       const offer = Number(inputElement.textContent.split("$")[1]);
