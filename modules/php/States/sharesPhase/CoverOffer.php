@@ -114,6 +114,7 @@ class CoverOffer extends GameState
         $capital = (int) ceil($offer / 2);
         $this->game->capital[$share->companyId]->inc($capital);
 
+        $this->gamestate->changeActivePlayer($offeror);
         return ShareNext::class;
     }
 
