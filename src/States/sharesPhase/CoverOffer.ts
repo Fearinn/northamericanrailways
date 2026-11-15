@@ -11,10 +11,17 @@ export class CoverOffer extends State {
     super.onEnteringState(args, isCurrentPlayerActive);
 
     const { chosenShare } = args;
+    const { table } = this.game.stocks.shares;
 
-    document
-      .getElementById(`nar_share-${chosenShare.id}`)
-      .classList.add("nar_share-chosen");
+    Object.values(table).forEach((stock) => {
+      stock.getCards().forEach((share) => {
+        if (share.id !== chosenShare.id) {
+          stock
+            .getCardElement(share)
+            .classList.add("bga-cards_unselectable-card");
+        }
+      });
+    });
 
     if (!isCurrentPlayerActive) {
       return;
@@ -25,11 +32,15 @@ export class CoverOffer extends State {
 
   protected onLeavingState(args: Args, isCurrentPlayerActive: boolean): void {
     super.onLeavingState(args, isCurrentPlayerActive);
-    const { chosenShare } = args;
+    const { table } = this.game.stocks.shares;
 
-    document
-      .getElementById(`nar_share-${chosenShare.id}`)
-      ?.classList.remove("nar_share-chosen");
+    Object.values(table).forEach((stock) => {
+      stock.getCards().forEach((share) => {
+        stock
+          .getCardElement(share)
+          .classList.remove("bga-cards_unselectable-card");
+      });
+    });
   }
 
   protected restoreButtons(args: Args): void {

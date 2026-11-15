@@ -472,9 +472,16 @@ class CoverOffer extends State {
     onEnteringState(args, isCurrentPlayerActive) {
         super.onEnteringState(args, isCurrentPlayerActive);
         const { chosenShare } = args;
-        document
-            .getElementById(`nar_share-${chosenShare.id}`)
-            .classList.add("nar_share-chosen");
+        const { table } = this.game.stocks.shares;
+        Object.values(table).forEach((stock) => {
+            stock.getCards().forEach((share) => {
+                if (share.id !== chosenShare.id) {
+                    stock
+                        .getCardElement(share)
+                        .classList.add("bga-cards_unselectable-card");
+                }
+            });
+        });
         if (!isCurrentPlayerActive) {
             return;
         }
@@ -482,10 +489,14 @@ class CoverOffer extends State {
     }
     onLeavingState(args, isCurrentPlayerActive) {
         super.onLeavingState(args, isCurrentPlayerActive);
-        const { chosenShare } = args;
-        document
-            .getElementById(`nar_share-${chosenShare.id}`)
-            ?.classList.remove("nar_share-chosen");
+        const { table } = this.game.stocks.shares;
+        Object.values(table).forEach((stock) => {
+            stock.getCards().forEach((share) => {
+                stock
+                    .getCardElement(share)
+                    .classList.remove("bga-cards_unselectable-card");
+            });
+        });
     }
     restoreButtons(args) {
         super.restoreButtons(args);
@@ -510,9 +521,16 @@ class Offer extends Undoable {
     onEnteringState(args, isCurrentPlayerActive) {
         super.onEnteringState(args, isCurrentPlayerActive);
         const { chosenShare } = args;
-        document
-            .getElementById(`nar_share-${chosenShare.id}`)
-            .classList.add("nar_share-chosen");
+        const { table } = this.game.stocks.shares;
+        Object.values(table).forEach((stock) => {
+            stock.getCards().forEach((share) => {
+                if (share.id !== chosenShare.id) {
+                    stock
+                        .getCardElement(share)
+                        .classList.add("bga-cards_unselectable-card");
+                }
+            });
+        });
         if (!isCurrentPlayerActive) {
             return;
         }
@@ -526,10 +544,14 @@ class Offer extends Undoable {
     }
     onLeavingState(args, isCurrentPlayerActive) {
         super.onLeavingState(args, isCurrentPlayerActive);
-        const { chosenShare } = args;
-        document
-            .getElementById(`nar_share-${chosenShare.id}`)
-            ?.classList.remove("nar_share-chosen");
+        const { table } = this.game.stocks.shares;
+        Object.values(table).forEach((stock) => {
+            stock.getCards().forEach((share) => {
+                stock
+                    .getCardElement(share)
+                    .classList.remove("bga-cards_unselectable-card");
+            });
+        });
     }
 }
 class Args {
