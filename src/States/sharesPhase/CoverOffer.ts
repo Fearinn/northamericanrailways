@@ -10,16 +10,17 @@ export class CoverOffer extends State {
   protected onEnteringState(args: Args, isCurrentPlayerActive: boolean): void {
     super.onEnteringState(args, isCurrentPlayerActive);
 
+    const { chosenShare } = args;
+
+    document
+      .getElementById(`nar_share-${chosenShare.id}`)
+      .classList.add("nar_share-chosen");
+
     if (!isCurrentPlayerActive) {
       return;
     }
 
     this.restoreButtons(args);
-    const { chosenShare, canCoverOffer } = args;
-
-    document
-      .getElementById(`nar_share-${chosenShare.id}`)
-      .classList.add("nar_share-chosen");
   }
 
   protected onLeavingState(args: Args, isCurrentPlayerActive: boolean): void {
@@ -33,7 +34,6 @@ export class CoverOffer extends State {
 
   protected restoreButtons(args: Args): void {
     super.restoreButtons(args);
-
     const { canCoverOffer } = args;
 
     if (canCoverOffer) {

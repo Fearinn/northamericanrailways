@@ -10,20 +10,18 @@ export class Offer extends Undoable {
   protected onEnteringState(args: Args, isCurrentPlayerActive: boolean): void {
     super.onEnteringState(args, isCurrentPlayerActive);
 
-    if (!isCurrentPlayerActive) {
-      return;
-    }
-
-    this.restoreButtons(args);
-    this.addOfferInput(args);
     const { chosenShare } = args;
 
     document
       .getElementById(`nar_share-${chosenShare.id}`)
       .classList.add("nar_share-chosen");
 
-    console.log(document
-      .getElementById(`nar_share-${chosenShare.id}`));
+    if (!isCurrentPlayerActive) {
+      return;
+    }
+
+    this.restoreButtons(args);
+    this.addOfferInput(args);
 
     this.bga.statusBar.addActionButton(_("confirm"), () => {
       const inputElement = document.getElementById("nar_offerInput");

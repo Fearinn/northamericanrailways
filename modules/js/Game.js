@@ -471,14 +471,14 @@ class CoverOffer extends State {
     }
     onEnteringState(args, isCurrentPlayerActive) {
         super.onEnteringState(args, isCurrentPlayerActive);
+        const { chosenShare } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            .classList.add("nar_share-chosen");
         if (!isCurrentPlayerActive) {
             return;
         }
         this.restoreButtons(args);
-        const { chosenShare, canCoverOffer } = args;
-        document
-            .getElementById(`nar_share-${chosenShare.id}`)
-            .classList.add("nar_share-chosen");
     }
     onLeavingState(args, isCurrentPlayerActive) {
         super.onLeavingState(args, isCurrentPlayerActive);
@@ -509,17 +509,15 @@ class Offer extends Undoable {
     }
     onEnteringState(args, isCurrentPlayerActive) {
         super.onEnteringState(args, isCurrentPlayerActive);
+        const { chosenShare } = args;
+        document
+            .getElementById(`nar_share-${chosenShare.id}`)
+            .classList.add("nar_share-chosen");
         if (!isCurrentPlayerActive) {
             return;
         }
         this.restoreButtons(args);
         this.addOfferInput(args);
-        const { chosenShare } = args;
-        document
-            .getElementById(`nar_share-${chosenShare.id}`)
-            .classList.add("nar_share-chosen");
-        console.log(document
-            .getElementById(`nar_share-${chosenShare.id}`));
         this.bga.statusBar.addActionButton(_("confirm"), () => {
             const inputElement = document.getElementById("nar_offerInput");
             const offer = Number(inputElement.textContent.split("$")[1]);
