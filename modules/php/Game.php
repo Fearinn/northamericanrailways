@@ -35,6 +35,7 @@ define("gChosenCompany", "gChosenCompany");
 define("gBlockedCompanies", "gBlockedCompanies");
 define("gGameEnding", "gGameEnding");
 define("gCityPurchased", "gCityPurchased");
+define("gIncomeTable", "gIncomeTable");
 define("sMoneySpent", "sMoneySpent");
 define("sSharesBought", "sSharesBought");
 define("sOffersAccepted", "sOffersAccepted");
@@ -61,7 +62,6 @@ class Game extends \Bga\GameFramework\Table
             visibility: CounterVisibility::SELF,
             strict: true
         );
-
         $this->capital = [];
 
         foreach ($this->COMPANIES as $companyId => $COMPANY) {
@@ -109,6 +109,7 @@ class Game extends \Bga\GameFramework\Table
             "players" => $this->getPlayersData(),
             "COMPANIES" => $this->COMPANIES,
             "capital" => [],
+            "latestIncomeTable" => $this->bga->globals->get(gIncomeTable, []),
         ];
 
         foreach ($this->COMPANIES as $companyId => $COMPANY) {
@@ -162,6 +163,7 @@ class Game extends \Bga\GameFramework\Table
         $this->bga->globals->set(gOfferedCompanies, []);
         $this->bga->globals->set(gGameEnding, false);
         $this->bga->globals->set(gCityPurchased, false);
+        $this->bga->globals->set(gIncomeTable, []);
         $this->bga->globals->set(gLeader, $leader);
 
         $Items = new Items($this);

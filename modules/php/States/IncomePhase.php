@@ -231,16 +231,15 @@ class IncomePhase extends GameState
 
         $table[] = $totalRow;
 
-        $this->notify->all(
-            "tableWindow",
-            "",
-            [
-                "id" => "incomePhase",
-                "title" => clienttranslate("Income phase"),
-                "table" => $table,
-                "closing" => clienttranslate("close"),
-            ]
-        );
+        $incomeTable = [
+            "id" => "incomePhase",
+            "title" => clienttranslate("Income phase"),
+            "table" => $table,
+            "closing" => clienttranslate("close"),
+        ];
+
+        $this->bga->globals->set(gIncomeTable, $incomeTable);
+        $this->notify->all("tableWindow", "", $incomeTable);
     }
 
     private function changeLeader(): int

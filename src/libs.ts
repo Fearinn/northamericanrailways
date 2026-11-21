@@ -1,6 +1,13 @@
 import type { BgaAnimations as BgaAnimationsType } from "../bga-animations";
 import type { BgaCards as BgaCardsType } from "../bga-cards";
+import type { BgaHelp as BgaHelpType } from "../bga-help";
 import type { BgaZoom as BgaZoomType } from "../bga-zoom";
+
+export const BgaHelp = (
+  await globalThis.importDojoLibs([
+    `${g_gamethemeurl}modules/js/bga-help.js`,
+  ])
+)[0] as BgaHelpType;
 
 export const BgaAnimations: typeof BgaAnimationsType =
   await globalThis.importEsmLib("bga-animations", "1.x");

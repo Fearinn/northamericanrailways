@@ -1,3 +1,6 @@
+const BgaHelp = (await globalThis.importDojoLibs([
+    `${g_gamethemeurl}modules/js/bga-help.js`,
+]))[0];
 const BgaAnimations = await globalThis.importEsmLib("bga-animations", "1.x");
 const BgaCards = await globalThis.importEsmLib("bga-cards", "1.x");
 const BgaZoom = await globalThis.importEsmLib("bga-zoom", "1.x");
@@ -584,10 +587,65 @@ class Game {
         const _Trains = new Trains(this);
         _Trains.setup();
         this.setupNotifications();
+        new BgaHelp.HelpManager(this.bga.gameui, {
+            buttons: [
+                new BgaHelpPopinButton({
+                    title: _("Latest income"),
+                    buttonExtraClasses: "nar_incomeTableButton",
+                    buttonBackground: "white",
+                    buttonColor: "black",
+                    onPopinCreated: (content) => {
+                        const incomeTable = this.gamedatas.latestIncomeTable;
+                        if (incomeTable && "table" in incomeTable) {
+                            content.innerHTML = this.renderIncomeTable(incomeTable.table);
+                        }
+                        else {
+                            content.textContent = _("No income table yet");
+                        }
+                    },
+                }),
+            ],
+        });
     }
     setupNotifications() {
         this.bga.notifications.setupPromiseNotifications({
             handlers: [new State(this), ...this.bga.states.getStateClasses()],
+            onStart: (notifName, _message, args) => {
+                if (notifName === "tableWindow" && args?.id === "incomePhase") {
+                    this.gamedatas.latestIncomeTable = args;
+                }
+            },
+        });
+    }
+    renderIncomeTable(table) {
+        const rows = table
+            .map((row, rowIndex) => {
+            const cells = row
+                .map((cell) => {
+                const isHeader = rowIndex === 0 ||
+                    (typeof cell === "object" && cell.type === "header");
+                const tag = isHeader ? "th" : "td";
+                const content = typeof cell === "object"
+                    ? this.bga.gameui.format_string_recursive(cell.str, cell.args ?? {})
+                    : this.escapeHTML(_(String(cell)));
+                return `<${tag}>${content}</${tag}>`;
+            })
+                .join("");
+            return `<tr>${cells}</tr>`;
+        })
+            .join("");
+        return `<table class="scoreTable">${rows}</table>`;
+    }
+    escapeHTML(value) {
+        return value.replace(/[&<>"']/g, (character) => {
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+            };
+            return entities[character];
         });
     }
     insertBaseHTML() {

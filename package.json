@@ -1,4 +1,4 @@
- {
+{
    "name": "northamericanrailways",
    "version": "1.0.0",
    "description": "",
@@ -10,7 +10,7 @@
     "watch:scss": "sass --no-source-map --watch src/Game.scss northamericanrailways.css",
     "watch": "pnpm run /^watch:.*/",
     "build": "pnpm run /^build:.*/"
-  },
+   },
    "author": "Matheus Gomes",
    "license": "MIT",
    "devDependencies": {
@@ -20,4 +20,4 @@
     "tslib": "^2.8.1",
     "typescript": "^6.0.3"
    }
- }
+}

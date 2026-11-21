@@ -4,7 +4,7 @@ import { CardDatas, CardManagers, CardStocks } from "./cards/Cards";
 import { Cities } from "./cards/Cities/Cities";
 import { Shares } from "./cards/Shares/Shares";
 import { Trains } from "./cards/Trains/Trains";
-import { BgaAnimations, BgaZoom } from "./libs";
+import { BgaAnimations, BgaHelp, BgaZoom } from "./libs";
 import { BuyCity } from "./States/citiesPhase/BuyCity";
 import { ChooseCompany } from "./States/citiesPhase/ChooseCompany";
 import { BuyShareForced } from "./States/sharesPhase/BuyShareForced";
@@ -52,11 +52,74 @@ export class Game {
     _Trains.setup();
 
     this.setupNotifications();
+    new BgaHelp.HelpManager(this.bga.gameui, {
+      buttons: [
+        new BgaHelpPopinButton({
+          title: _("Latest income"),
+          buttonExtraClasses: "nar_incomeTableButton",
+          buttonBackground: "white",
+          buttonColor: "black",
+          onPopinCreated: (content) => {
+            const incomeTable = this.gamedatas.latestIncomeTable;
+
+            if (incomeTable && "table" in incomeTable) {
+              content.innerHTML = this.renderIncomeTable(incomeTable.table);
+            } else {
+              content.textContent = _("No income table yet");
+            }
+          },
+        }),
+      ],
+    });
   }
 
   public setupNotifications() {
     this.bga.notifications.setupPromiseNotifications({
       handlers: [new State(this), ...this.bga.states.getStateClasses()],
+      onStart: (notifName, _message, args) => {
+        if (notifName === "tableWindow" && args?.id === "incomePhase") {
+          this.gamedatas.latestIncomeTable = args;
+        }
+      },
+    });
+  }
+
+  private renderIncomeTable(table: IncomeTableDialog["table"]): string {
+    const rows = table
+      .map((row, rowIndex) => {
+        const cells = row
+          .map((cell) => {
+            const isHeader =
+              rowIndex === 0 ||
+              (typeof cell === "object" && cell.type === "header");
+            const tag = isHeader ? "th" : "td";
+            const content =
+              typeof cell === "object"
+                ? this.bga.gameui.format_string_recursive(cell.str, cell.args ?? {})
+                : this.escapeHTML(_(String(cell)));
+
+            return `<${tag}>${content}</${tag}>`;
+          })
+          .join("");
+
+        return `<tr>${cells}</tr>`;
+      })
+      .join("");
+
+    return `<table class="scoreTable">${rows}</table>`;
+  }
+
+  private escapeHTML(value: string): string {
+    return value.replace(/[&<>"']/g, (character) => {
+      const entities: Record<string, string> = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      };
+
+      return entities[character];
     });
   }
 
@@ -269,6 +332,20 @@ export interface NAR_Player extends Player {
 
 export interface NAR_Gamedatas extends Gamedatas<NAR_Player>, CardDatas {
   capital: Record<number, number>;
+  latestIncomeTable?: IncomeTableDialog;
+}
+
+interface IncomeTableDialog {
+  id: string;
+  title: string;
+  table: Array<Array<string | IncomeTableCell>>;
+  closing?: string;
+}
+
+interface IncomeTableCell {
+  str: string;
+  args?: Record<string, string>;
+  type?: string;
 }
 
 interface Managers extends CardManagers {
