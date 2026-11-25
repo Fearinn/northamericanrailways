@@ -586,17 +586,16 @@ class Game {
         _Shares.setup();
         const _Trains = new Trains(this);
         _Trains.setup();
-        this.setupNotifications();
         new BgaHelp.HelpManager(this.bga.gameui, {
             buttons: [
                 new BgaHelpPopinButton({
                     title: _("Latest income"),
-                    buttonExtraClasses: "nar_incomeTableButton",
+                    buttonExtraClasses: "nar_incomeButton",
                     buttonBackground: "white",
                     buttonColor: "black",
                     onPopinCreated: (content) => {
                         const incomeTable = this.gamedatas.latestIncomeTable;
-                        if (incomeTable && "table" in incomeTable) {
+                        if (incomeTable) {
                             content.innerHTML = this.renderIncomeTable(incomeTable.table);
                         }
                         else {
@@ -606,16 +605,24 @@ class Game {
                 }),
             ],
         });
+        this.incomeButton = document.querySelector(".nar_incomeButton");
+        if (!this.incomeButton) {
+            throw new Error("Income table help button was not created");
+        }
+        this.incomeButton.hidden = !this.gamedatas.latestIncomeTable;
+        this.setupNotifications();
     }
     setupNotifications() {
         this.bga.notifications.setupPromiseNotifications({
-            handlers: [new State(this), ...this.bga.states.getStateClasses()],
-            onStart: (notifName, _message, args) => {
-                if (notifName === "tableWindow" && args?.id === "incomePhase") {
-                    this.gamedatas.latestIncomeTable = args;
-                }
-            },
+            handlers: [this, new State(this), ...this.bga.states.getStateClasses()],
         });
+    }
+    notif_tableWindow(args) {
+        if (args.id !== "incomePhase") {
+            return;
+        }
+        this.gamedatas.latestIncomeTable = args;
+        this.incomeButton.hidden = false;
     }
     renderIncomeTable(table) {
         const rows = table
@@ -625,16 +632,24 @@ class Game {
                 const isHeader = rowIndex === 0 ||
                     (typeof cell === "object" && cell.type === "header");
                 const tag = isHeader ? "th" : "td";
-                const content = typeof cell === "object"
-                    ? this.bga.gameui.format_string_recursive(cell.str, cell.args ?? {})
-                    : this.escapeHTML(_(String(cell)));
+                let content;
+                if (typeof cell === "object") {
+                    const args = { ...cell.args };
+                    if (Array.isArray(args.i18n)) {
+                        args.i18n = [...args.i18n];
+                    }
+                    content = this.bga.gameui.format_string_recursive(cell.str, args);
+                }
+                else {
+                    content = this.escapeHTML(_(String(cell)));
+                }
                 return `<${tag}>${content}</${tag}>`;
             })
                 .join("");
             return `<tr>${cells}</tr>`;
         })
             .join("");
-        return `<table class="scoreTable">${rows}</table>`;
+        return `<table class="tableWindow">${rows}</table>`;
     }
     escapeHTML(value) {
         return value.replace(/[&<>"']/g, (character) => {

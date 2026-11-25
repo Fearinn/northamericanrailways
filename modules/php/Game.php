@@ -109,7 +109,7 @@ class Game extends \Bga\GameFramework\Table
             "players" => $this->getPlayersData(),
             "COMPANIES" => $this->COMPANIES,
             "capital" => [],
-            "latestIncomeTable" => $this->bga->globals->get(gIncomeTable, []),
+            "latestIncomeTable" => $this->bga->globals->get(gIncomeTable, []) ?: null,
         ];
 
         foreach ($this->COMPANIES as $companyId => $COMPANY) {

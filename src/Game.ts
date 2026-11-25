@@ -19,6 +19,7 @@ export class Game {
   public managers: Managers;
   public stocks: Stocks;
   public counters: Counters;
+  private incomeButton: HTMLButtonElement;
 
   constructor(bga: Bga<NAR_Player, NAR_Gamedatas>) {
     this.bga = bga;
@@ -51,18 +52,17 @@ export class Game {
     const _Trains = new Trains(this);
     _Trains.setup();
 
-    this.setupNotifications();
     new BgaHelp.HelpManager(this.bga.gameui, {
       buttons: [
         new BgaHelpPopinButton({
           title: _("Latest income"),
-          buttonExtraClasses: "nar_incomeTableButton",
+          buttonExtraClasses: "nar_incomeButton",
           buttonBackground: "white",
           buttonColor: "black",
           onPopinCreated: (content) => {
             const incomeTable = this.gamedatas.latestIncomeTable;
 
-            if (incomeTable && "table" in incomeTable) {
+            if (incomeTable) {
               content.innerHTML = this.renderIncomeTable(incomeTable.table);
             } else {
               content.textContent = _("No income table yet");
@@ -71,17 +71,32 @@ export class Game {
         }),
       ],
     });
+
+    this.incomeButton = document.querySelector<HTMLButtonElement>(
+      ".nar_incomeButton",
+    );
+
+    if (!this.incomeButton) {
+      throw new Error("Income table help button was not created");
+    }
+
+    this.incomeButton.hidden = !this.gamedatas.latestIncomeTable;
+    this.setupNotifications();
   }
 
   public setupNotifications() {
     this.bga.notifications.setupPromiseNotifications({
-      handlers: [new State(this), ...this.bga.states.getStateClasses()],
-      onStart: (notifName, _message, args) => {
-        if (notifName === "tableWindow" && args?.id === "incomePhase") {
-          this.gamedatas.latestIncomeTable = args;
-        }
-      },
+      handlers: [this, new State(this), ...this.bga.states.getStateClasses()],
     });
+  }
+
+  public notif_tableWindow(args: IncomeTableDialog): void {
+    if (args.id !== "incomePhase") {
+      return;
+    }
+
+    this.gamedatas.latestIncomeTable = args;
+    this.incomeButton.hidden = false;
   }
 
   private renderIncomeTable(table: IncomeTableDialog["table"]): string {
@@ -93,10 +108,22 @@ export class Game {
               rowIndex === 0 ||
               (typeof cell === "object" && cell.type === "header");
             const tag = isHeader ? "th" : "td";
-            const content =
-              typeof cell === "object"
-                ? this.bga.gameui.format_string_recursive(cell.str, cell.args ?? {})
-                : this.escapeHTML(_(String(cell)));
+            let content: string;
+
+            if (typeof cell === "object") {
+              const args = { ...cell.args };
+
+              if (Array.isArray(args.i18n)) {
+                args.i18n = [...args.i18n];
+              }
+
+              content = this.bga.gameui.format_string_recursive(
+                cell.str,
+                args,
+              );
+            } else {
+              content = this.escapeHTML(_(String(cell)));
+            }
 
             return `<${tag}>${content}</${tag}>`;
           })
@@ -106,7 +133,7 @@ export class Game {
       })
       .join("");
 
-    return `<table class="scoreTable">${rows}</table>`;
+    return `<table class="tableWindow">${rows}</table>`;
   }
 
   private escapeHTML(value: string): string {
@@ -332,7 +359,7 @@ export interface NAR_Player extends Player {
 
 export interface NAR_Gamedatas extends Gamedatas<NAR_Player>, CardDatas {
   capital: Record<number, number>;
-  latestIncomeTable?: IncomeTableDialog;
+  latestIncomeTable: IncomeTableDialog | null;
 }
 
 interface IncomeTableDialog {
@@ -344,7 +371,7 @@ interface IncomeTableDialog {
 
 interface IncomeTableCell {
   str: string;
-  args?: Record<string, string>;
+  args?: Record<string, string | string[]>;
   type?: string;
 }
 
