@@ -12,6 +12,7 @@
 
 .nar_sharedArea {
   display: flex;
+  flex-wrap: wrap;
   align-items: start;
   justify-content: center;
   gap: 16px;

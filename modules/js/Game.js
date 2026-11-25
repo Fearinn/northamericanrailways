@@ -36,8 +36,16 @@ class Cities extends Cards {
             },
             setupFrontDiv: ({ uid }, element) => {
                 element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${uid}.jpg`)})`;
-                const { label } = this.CITIES[uid];
-                this.bga.gameui.addTooltip(element.id, _(label), "");
+                const { label, cost, income, route } = this.CITIES[uid];
+                const tooltip = `
+          <div class="nar_cityTooltip">
+            <div class="nar_cityTooltipTitle">${_(label)}</div>
+            <div class="nar_cityTooltipRow"><span>${_("Buy cost")}</span><span>$${cost}</span></div>
+            <div class="nar_cityTooltipRow"><span>${_("Income")}</span><span>$${income}</span></div>
+            <div class="nar_cityTooltipRow"><span>${_("Route bonus")}</span><span>${route}</span></div>
+          </div>
+        `;
+                this.bga.gameui.addTooltipHtml(element.id, tooltip);
             },
         });
         const stocks = {
@@ -578,6 +586,7 @@ class Game {
                 element: document.getElementById("nar_gameArea"),
                 localStorageZoomKey: `bga-zoom_NAR_${window.innerWidth <= 400 ? "sm" : "md"}`,
                 defaultZoom: window.innerWidth <= 400 ? 0.5 : 1,
+                zoomLevels: [0.25, 0.3, 0.375, 0.5, 0.625, 0.75, 0.875, 1]
             }),
         };
         const _Cities = new Cities(this);

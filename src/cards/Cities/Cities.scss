@@ -9,6 +9,26 @@
   width: calc(var(--nar-cityWidth) * 4 + 8px * 3);
 }
 
+.nar_cityTooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 130px;
+
+  &Title {
+    border-bottom: 1px solid currentColor;
+    font-size: 1em;
+    margin: 0 0 2px;
+    padding-bottom: 3px;
+  }
+
+  &Row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+
 .nar_railwayArea {
   position: relative;
 }

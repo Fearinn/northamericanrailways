@@ -31,8 +31,17 @@ export class Cities extends Cards {
       setupFrontDiv: ({ uid }, element) => {
         element.style.backgroundImage = `url(${this.bga.images.getImgUrl(`cities/city_${uid}.jpg`)})`;
 
-        const { label } = this.CITIES[uid];
-        this.bga.gameui.addTooltip(element.id, _(label), "");
+        const { label, cost, income, route } = this.CITIES[uid];
+        const tooltip = `
+          <div class="nar_cityTooltip">
+            <div class="nar_cityTooltipTitle">${_(label)}</div>
+            <div class="nar_cityTooltipRow"><span>${_("Buy cost")}</span><span>$${cost}</span></div>
+            <div class="nar_cityTooltipRow"><span>${_("Income")}</span><span>$${income}</span></div>
+            <div class="nar_cityTooltipRow"><span>${_("Route bonus")}</span><span>${route}</span></div>
+          </div>
+        `;
+
+        this.bga.gameui.addTooltipHtml(element.id, tooltip);
       },
     });
 
@@ -103,7 +112,7 @@ export interface CityStocks {
 
 interface CITY {
   label: string;
-  buy: number;
+  cost: number;
   income: number;
   route: number;
 }

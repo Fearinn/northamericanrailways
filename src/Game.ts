@@ -40,6 +40,7 @@ export class Game {
         element: document.getElementById("nar_gameArea"),
         localStorageZoomKey: `bga-zoom_NAR_${window.innerWidth <= 400 ? "sm" : "md"}`,
         defaultZoom: window.innerWidth <= 400 ? 0.5 : 1,
+        zoomLevels: [0.25, 0.3, 0.375, 0.5, 0.625, 0.75, 0.875, 1]
       }),
     };
 

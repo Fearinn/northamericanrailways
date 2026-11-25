@@ -72,6 +72,24 @@
   width: calc(var(--nar-cityWidth) * 4 + 24px);
 }
 
+.nar_cityTooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 130px;
+}
+.nar_cityTooltipTitle {
+  border-bottom: 1px solid currentColor;
+  font-size: 1em;
+  margin: 0 0 2px;
+  padding-bottom: 3px;
+}
+.nar_cityTooltipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .nar_railwayArea {
   position: relative;
 }
@@ -187,6 +205,7 @@
 
 .nar_sharedArea {
   display: flex;
+  flex-wrap: wrap;
   align-items: start;
   justify-content: center;
   gap: 16px;
@@ -256,7 +275,8 @@ html {
 }
 
 .nar_playArea {
-  width: 1230px;
+  width: 100%;
+  max-width: 1230px;
 }
 
 .nar_companies {
