@@ -578,15 +578,20 @@ class Game {
         this.stocks = {};
         this.counters = {};
         this.insertBaseHTML();
+        const gameplayArea = this.bga.gameArea.getElement();
         this.managers = {
             animations: new BgaAnimations.Manager({
                 animationsActive: () => this.bga.gameui.bgaAnimationsActive(),
             }),
             zoom: new BgaZoom.Manager({
                 element: document.getElementById("nar_gameArea"),
-                localStorageZoomKey: `bga-zoom_NAR_${window.innerWidth <= 400 ? "sm" : "md"}`,
-                defaultZoom: window.innerWidth <= 400 ? 0.5 : 1,
-                zoomLevels: [0.25, 0.3, 0.375, 0.5, 0.625, 0.75, 0.875, 1]
+                localStorageZoomKey: `bga-zoom_NAR_${gameplayArea.clientWidth <= 400
+                    ? "sm"
+                    : gameplayArea.clientWidth >= 1440
+                        ? "lg"
+                        : "md"}`,
+                defaultZoom: gameplayArea.clientWidth <= 400 ? 0.5 : gameplayArea.clientWidth >= 1440 ? 1.5 : 1,
+                zoomLevels: [0.25, 0.3, 0.375, 0.5, 0.625, 0.75, 0.875, 1, 1.5, 1.75],
             }),
         };
         const _Cities = new Cities(this);
@@ -614,7 +619,8 @@ class Game {
                 }),
             ],
         });
-        this.incomeButton = document.querySelector(".nar_incomeButton");
+        this.incomeButton =
+            document.querySelector(".nar_incomeButton");
         if (!this.incomeButton) {
             throw new Error("Income table help button was not created");
         }
