@@ -39,7 +39,7 @@
   left: calc(var(--nar-cityWidth) * 0.15);
   transform: translate(-50%, -50%);
   height: calc(var(--nar-cityWidth) / 6);
-  width: calc(var(--nar-cityWidth) / 4);
+  width: calc(var(--nar-cityWidth) / 3.4);
   background-color: #f0d98a;
   box-shadow:
     0 0 0 calc(var(--nar-cityWidth) * 0.014) #6b5425,
@@ -47,13 +47,16 @@
   z-index: 1;
 
   &Counter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inset: 0;
+    white-space: nowrap;
+    line-height: 1;
     font-size: calc(var(--nar-cityWidth) * 0.1);
     color: #3b2b0b;
     text-shadow: none;
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
   }
 
   &Count {
